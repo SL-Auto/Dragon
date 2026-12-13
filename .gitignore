@@ -16,7 +16,7 @@ sources/*-src/
 sources/*-src-pinned/
 public-rules/.cache/
 public-rules/snapshots/
-public-rules/state.json
+runs/actions/*.lock
 .knowledge/
 dashboard/state/analyst-workspace.json
 dashboard/state/*.tmp
