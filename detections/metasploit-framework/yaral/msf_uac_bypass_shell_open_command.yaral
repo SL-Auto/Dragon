@@ -1,0 +1,28 @@
+rule msf_uac_bypass_shell_open_command {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects writes to per-user class shell-open-command keys (HKCU Software Classes ms-settings, mscfile, exefile, Folder or Launcher.SystemSettings shell open command) used by UAC-bypass local exploits."
+    date = "2026-11-21"
+    status = "experimental"
+    severity = "HIGH"
+    severity_rationale = "Auto-elevating Windows binaries read these per-user keys; writing them is a well-known elevation technique with few benign uses."
+    procedure_ids = "MSF-P11"
+    log_source_prerequisites = "REGISTRY_MODIFICATION telemetry (Sysmon Event ID 12/13 or EDR) with key path, value and process."
+    false_positives = "Software that registers per-user file associations under these classes (rare for ms-settings and mscfile)."
+    references = "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay sanitized registry fixtures for each class key."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/metasploit-framework/detection-review.md"
+  events:
+    $e.metadata.event_type = /^(REGISTRY_MODIFICATION|REGISTRY_CREATION)$/
+    re.regex($e.target.registry.registry_key, `(?i)\\Software\\Classes\\(ms-settings|mscfile|exefile|Folder|Launcher\.SystemSettings)\\shell\\open\\command`)
+    $e.principal.hostname = $host
+  match:
+    $host over 1h
+  outcome:
+    $keys = array_distinct($e.target.registry.registry_key)
+    $processes = array_distinct($e.principal.process.file.full_path)
+  condition:
+    $e
+}

@@ -1,0 +1,22 @@
+title: "Detects one internal source probing one hundred or more distinct hosts or ports within 5 minutes in flow telemetry, the effect of auxiliary scanners and exploit sweeps."
+name: msf_scanner_flow_breadth
+status: experimental
+description: "Detects one internal source probing one hundred or more distinct hosts or ports within 5 minutes in flow telemetry, the effect of auxiliary scanners and exploit sweeps."
+source_yaral: "detections/metasploit-framework/yaral/msf_scanner_flow_breadth.yaral"
+translation_status: experimental_needs_backend_mapping_and_validation
+fidelity: partial
+schema_profile: schemas/sigma.yml
+assumptions_and_gaps: "Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend."
+references:
+  - "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+procedure_ids: "MSF-P12,MSF-P13"
+log_source_prerequisites: "NDR, firewall or flow telemetry (NETWORK_CONNECTION or NETWORK_FLOW) with source and destination IP and port."
+logsource:
+  category: generic
+detection:
+  selection_event_type:
+    event.code: ["NETWORK_CONNECTION", "NETWORK_FLOW"]
+  condition: selection_event_type
+falsepositives:
+  - "Approved vulnerability scanners and monitoring."
+level: medium

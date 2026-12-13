@@ -1,0 +1,1 @@
+{"timestamp":"2026-11-21T13:04:22.067821+00:00","sequence":1,"run_id":"dashboard-check-20261121","phase":"bootstrap","action":"knowledge_search","target":"dashboard/README.md","outcome":"succeeded","details":"Receipt 84, 2026-11-21T13:04:18.473746+00:00; five results; dashboard existence and startup instructions."}

@@ -1,0 +1,28 @@
+rule msf_run_key_script_persistence {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects a Run or RunOnce registry value whose data launches a script (.vbs, .js, .ps1, .bat) from a Temp or AppData path, the pattern of Metasploit persistence modules."
+    date = "2026-11-21"
+    status = "experimental"
+    severity = "MEDIUM"
+    severity_rationale = "Script-based autoruns from user-writable paths are a common persistence implementation; some software uses Run keys with scripts."
+    procedure_ids = "MSF-P10,MSF-P11"
+    log_source_prerequisites = "REGISTRY_MODIFICATION telemetry (Sysmon Event ID 13) with key, value data and process."
+    false_positives = "Login scripts and helper scripts installed by software."
+    references = "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay sanitized Run-key fixtures with script data in Temp."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/metasploit-framework/detection-review.md"
+  events:
+    $e.metadata.event_type = "REGISTRY_MODIFICATION"
+    re.regex($e.target.registry.registry_key, `(?i)\\CurrentVersion\\(Run|RunOnce)(\\|$)`)
+    re.regex($e.target.registry.registry_value_data, `(?i)\\(Temp|AppData)\\[^"]*\.(vbs|js|ps1|bat|cmd)`)
+    $e.principal.hostname = $host
+  match:
+    $host over 1h
+  outcome:
+    $values = array_distinct($e.target.registry.registry_value_data)
+  condition:
+    $e
+}

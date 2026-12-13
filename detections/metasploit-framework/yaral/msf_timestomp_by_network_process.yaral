@@ -1,0 +1,33 @@
+rule msf_timestomp_by_network_process {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects a file creation-time change (Sysmon Event ID 2) made by an unverified process that has made outbound connections within 15 minutes, the timestomp effect from an implant."
+    date = "2026-11-21"
+    status = "experimental"
+    severity = "MEDIUM"
+    severity_rationale = "Changing file timestamps from a network-active unsigned process is anti-forensic; installers and sync tools also set times."
+    procedure_ids = "MSF-P07"
+    log_source_prerequisites = "Sysmon Event ID 2 (FILE_CREATION_TIME / FILE_MODIFICATION) with process ID, plus Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction, destination IP and port, host and stable process ID; optional signature verification status."
+    false_positives = "Installers, archive extractors and file-sync tools."
+    references = "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay sanitized Sysmon Event ID 2 and egress from one process."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/metasploit-framework/detection-review.md"
+  events:
+    $f.metadata.product_event_type = "2"
+    $f.principal.hostname = $host
+    $f.principal.process.product_specific_process_id = $pid
+    $f.principal.process.file.signature_info.verification_status != "VERIFIED"
+
+    $n.metadata.event_type = "NETWORK_CONNECTION"
+    $n.network.direction = "OUTBOUND"
+    $n.principal.hostname = $host
+    $n.principal.process.product_specific_process_id = $pid
+  match:
+    $host, $pid over 15m
+  outcome:
+    $files = array_distinct($f.target.file.full_path)
+  condition:
+    $f and $n
+}

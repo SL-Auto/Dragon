@@ -1,0 +1,22 @@
+title: "Detects Remote Desktop being enabled (fDenyTSConnections set to 0) and a local account being created or added to a privileged group on the same host within 30 minutes, the post/windows/manage/enable_rdp pattern."
+name: msf_rdp_enable_and_account_add
+status: experimental
+description: "Detects Remote Desktop being enabled (fDenyTSConnections set to 0) and a local account being created or added to a privileged group on the same host within 30 minutes, the post/windows/manage/enable_rdp pattern."
+source_yaral: "detections/metasploit-framework/yaral/msf_rdp_enable_and_account_add.yaral"
+translation_status: experimental_needs_backend_mapping_and_validation
+fidelity: partial
+schema_profile: schemas/sigma.yml
+assumptions_and_gaps: "Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend."
+references:
+  - "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+procedure_ids: "MSF-P10"
+log_source_prerequisites: "REGISTRY_MODIFICATION (Sysmon Event ID 13) with value name and data; Security 4720 and 4732 with host."
+logsource:
+  category: generic
+detection:
+  selection_event_type:
+    event.code: ["4720", "4732", "REGISTRY_MODIFICATION"]
+  condition: selection_event_type
+falsepositives:
+  - "Administrators enabling RDP during server setup."
+level: high

@@ -1,0 +1,27 @@
+rule msf_event_log_clear_burst {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects two or more event-log clear events (Security 1102, System 104) on one host within 2 minutes, the Meterpreter clearev pattern that clears Application, System and Security logs together."
+    date = "2026-11-21"
+    status = "experimental"
+    severity = "HIGH"
+    severity_rationale = "Clearing several logs at once is evidence destruction; single clears occasionally occur during maintenance."
+    procedure_ids = "MSF-P07"
+    log_source_prerequisites = "Windows Security 1102 and System 104 with host and subject."
+    false_positives = "Scripted log maintenance during system rebuilds."
+    references = "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay sanitized 1102 and 104 events within 2 minutes."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/metasploit-framework/detection-review.md"
+  events:
+    $e.metadata.product_event_type = /^(1102|104)$/
+    $e.principal.hostname = $host
+  match:
+    $host over 2m
+  outcome:
+    $clears = count($e.metadata.id)
+    $logs = array_distinct($e.additional.fields["channel"])
+  condition:
+    $e and $clears >= 2
+}

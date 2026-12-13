@@ -13,6 +13,23 @@ function Hash-File([string]$path) {
     $sha = [Security.Cryptography.SHA256]::Create()
     try { return (-join ($sha.ComputeHash($bytes) | ForEach-Object { $_.ToString('x2') })) } finally { $sha.Dispose() }
 }
+# Culture-aware Sort-Object orders '_' and letter case differently in Windows PowerShell 5.1
+# (NLS) and PowerShell 7 (ICU). Generated files need the same order on every host.
+function Sort-Ordinal([object[]]$items, [scriptblock]$key = { $_ }, [switch]$Unique) {
+    $groups = New-Object 'Collections.Generic.Dictionary[string,object]' ([StringComparer]::Ordinal)
+    foreach ($item in $items) {
+        if ($null -eq $item) { continue }
+        $itemKey = ([string]($item | ForEach-Object $key)).ToLowerInvariant()
+        if (-not $groups.ContainsKey($itemKey)) {
+            $groups[$itemKey] = New-Object 'Collections.Generic.List[object]'
+        } elseif ($Unique) { continue }
+        $groups[$itemKey].Add($item)
+    }
+    $keys = New-Object 'Collections.Generic.List[string]'
+    foreach ($itemKey in $groups.Keys) { $keys.Add($itemKey) }
+    $keys.Sort([StringComparer]::Ordinal)
+    foreach ($itemKey in $keys) { foreach ($item in $groups[$itemKey]) { $item } }
+}
 function Meta([string]$text, [string]$name) {
     $m = [regex]::Match($text, '(?m)^\s*' + [regex]::Escape($name) + '\s*=\s*"([^"]*)"')
     if ($m.Success) { return $m.Groups[1].Value }
@@ -59,7 +76,7 @@ foreach ($toolMatch in $toolBlocks) {
     $reviewPath = Join-Path $repoRoot "reviews/$toolId/detection-review.md"
     $translationReviewPath = Join-Path $repoRoot "reviews/$toolId/translation-review.md"
     $yaralDirectory = Join-Path $repoRoot "detections/$toolId/yaral"
-    $rules = if (Test-Path -LiteralPath $yaralDirectory) { @(Get-ChildItem -LiteralPath $yaralDirectory -Filter '*.yaral' -File | Sort-Object Name) } else { @() }
+    $rules = if (Test-Path -LiteralPath $yaralDirectory) { @(Sort-Ordinal @(Get-ChildItem -LiteralPath $yaralDirectory -Filter '*.yaral' -File) { $_.Name }) } else { @() }
 
     $procedureRows = @()
     $coverageText = ''
@@ -122,7 +139,7 @@ foreach ($toolMatch in $toolBlocks) {
         if (-not $validationCounts.ContainsKey($vs)) { $validationCounts[$vs] = 0 }
         $validationCounts[$vs]++
     }
-    $validationSummary = if ($validationCounts.Count) { (($validationCounts.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Value) $($_.Name)" }) -join ', ') } else { 'not_applicable' }
+    $validationSummary = if ($validationCounts.Count) { ((Sort-Ordinal @($validationCounts.GetEnumerator()) { $_.Name } | ForEach-Object { "$($_.Value) $($_.Name)" }) -join ', ') } else { 'not_applicable' }
     $manifest.Add('completion_states:')
     $manifest.Add("  source_analysis: $(if ($status -eq 'analyzed') { 'complete' } elseif ($status -like 'blocked_*') { $status } else { 'incomplete' })")
     $manifest.Add("  canonical_detection: $(if ($rules.Count -gt 0 -and $unassessedCount -eq '0') { 'complete' } elseif ($rules.Count -gt 0) { 'in_progress' } else { 'not_started' })")
@@ -153,8 +170,8 @@ foreach ($toolMatch in $toolBlocks) {
         [regex]::Matches($text, '(?m)metadata\.(?:product_event_type|event_type)\s*=\s*"([^"]+)"') | ForEach-Object { $eventTypes.Add($_.Groups[1].Value) }
         [regex]::Matches($text, '(?m)metadata\.(?:product_event_type|event_type)\s*=\s*/([^/]+)/') | ForEach-Object { (($_.Groups[1].Value -replace '[()]','').Split('|')) | ForEach-Object { if ($_ -match '^[A-Za-z0-9_ -]+$') { $eventTypes.Add($_) } } }
         [regex]::Matches($text, '(?m)re\.regex\(\$[A-Za-z0-9_]+\.metadata\.(?:product_event_type|event_type),\s*`([^`]+)`\)') | ForEach-Object { (($_.Groups[1].Value -replace '[\^$()]','').Split('|')) | ForEach-Object { if ($_ -match '^[A-Za-z0-9_ -]+$') { $eventTypes.Add($_) } } }
-        $eventTypes = @($eventTypes | Sort-Object -Unique)
-        $fields = @([regex]::Matches($text, '\$[A-Za-z0-9_]+\.([A-Za-z0-9_.]+)') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+        $eventTypes = @(Sort-Ordinal @($eventTypes) -Unique)
+        $fields = @(Sort-Ordinal @([regex]::Matches($text, '\$[A-Za-z0-9_]+\.([A-Za-z0-9_.]+)') | ForEach-Object { $_.Groups[1].Value }) -Unique)
         $window = [regex]::Match($text, '(?m)^\s*match:?.*?\bover\s+([^\r\n]+)').Groups[1].Value.Trim()
         if (-not $window) { $window = [regex]::Match($text, '(?m)^\s*\$[^\r\n]+\s+over\s+([^\r\n]+)').Groups[1].Value.Trim() }
         $hasCorrelation = [regex]::Matches($text, '(?m)^\s*\$[A-Za-z0-9_]+\.metadata\.').Count -gt 1 -or $text -match '(?m)^\s*match:'
@@ -235,7 +252,7 @@ foreach ($toolMatch in $toolBlocks) {
     Write-Generated (Join-Path $repoRoot "manifests/$toolId.yml") $manifest ([ref]$stale)
 }
 
-foreach ($item in ($backlog | Sort-Object Rank, Id)) {
+foreach ($item in (Sort-Ordinal $backlog.ToArray() { '{0:D6}|{1}' -f [int]$_.Rank, $_.Id })) {
     $workItems.Add("  - tool_id: $($item.Id)")
     $workItems.Add("    name: $(Yaml $item.Name)")
     $workItems.Add("    lifecycle_status: $($item.Status)")
@@ -244,7 +261,7 @@ foreach ($item in ($backlog | Sort-Object Rank, Id)) {
 }
 if ($workItems[-1] -eq 'items:') { $workItems.Add('  []') }
 $workItems.Add('parked:')
-foreach ($item in ($parked | Sort-Object Id)) { $workItems.Add("  - { tool_id: $($item.Id), name: $(Yaml $item.Name), lifecycle_status: $($item.Status) }") }
+foreach ($item in (Sort-Ordinal $parked.ToArray() { $_.Id })) { $workItems.Add("  - { tool_id: $($item.Id), name: $(Yaml $item.Name), lifecycle_status: $($item.Status) }") }
 if ($workItems[-1] -eq 'parked:') { $workItems.Add('  []') }
 Write-Generated (Join-Path $repoRoot 'state/work-items.yml') $workItems ([ref]$stale)
 if ($Check) {

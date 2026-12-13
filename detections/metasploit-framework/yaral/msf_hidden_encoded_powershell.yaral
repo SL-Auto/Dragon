@@ -1,0 +1,30 @@
+rule msf_hidden_encoded_powershell {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects PowerShell launched with hidden-window and non-interactive or no-profile options together with an encoded command or an in-memory download-and-execute expression, as produced by Metasploit PowerShell adapters and web delivery."
+    date = "2026-11-21"
+    status = "experimental"
+    severity = "MEDIUM"
+    severity_rationale = "Hidden, encoded or download-cradle PowerShell is a common payload adapter; administrators rarely combine these options."
+    procedure_ids = "MSF-P02"
+    log_source_prerequisites = "PROCESS_LAUNCH telemetry (Sysmon Event ID 1, Security 4688 with command line, auditd EXECVE or EDR) with parent and child image paths and command lines."
+    false_positives = "Management agents and installers that run hidden encoded PowerShell."
+    references = "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay sanitized command lines for -w hidden with -e, and with an IEX DownloadString cradle."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/metasploit-framework/detection-review.md"
+  events:
+    $p.metadata.event_type = "PROCESS_LAUNCH"
+    re.regex($p.target.process.file.full_path, `(?i)\\(powershell|pwsh)\.exe$`)
+    re.regex($p.target.process.command_line, `(?i)(-w(indowstyle)?\s+h(idden)?)`)
+    re.regex($p.target.process.command_line, `(?i)(\s-e(nc(odedcommand)?)?\s+[A-Za-z0-9+/=]{20,}|IEX|Invoke-Expression|DownloadString|FromBase64String)`)
+    $p.principal.hostname = $host
+  match:
+    $host over 30m
+  outcome:
+    $command_lines = array_distinct($p.target.process.command_line)
+    $parents = array_distinct($p.principal.process.file.full_path)
+  condition:
+    $p
+}

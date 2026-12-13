@@ -1,0 +1,3 @@
+# Validation hash-pins some journals, so Git must preserve their exact bytes.
+runs/actions/*.jsonl -text
+*.sh text eol=lf

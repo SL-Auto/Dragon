@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -19,9 +21,30 @@ def log_path(run_id: str) -> Path:
     return LOG_ROOT / f"{run_id}.jsonl"
 
 
+@contextmanager
+def journal_lock(path: Path):
+    # Keep the lock file in place so all writers use the same OS lock.
+    with path.with_suffix(".lock").open("a+b") as stream:
+        stream.seek(0)
+        if os.name == "nt":
+            import msvcrt
+
+            msvcrt.locking(stream.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
+        yield  # Closing the handle releases the lock, including on failure.
+
+
 def append(run_id: str, phase: str, action: str, target: str, outcome: str, details: str) -> dict:
     path = log_path(run_id)
     path.parent.mkdir(parents=True, exist_ok=True)
+    with journal_lock(path):
+        return append_locked(path, run_id, phase, action, target, outcome, details)
+
+
+def append_locked(path: Path, run_id: str, phase: str, action: str, target: str, outcome: str, details: str) -> dict:
     sequence = 1
     if path.exists():
         sequence += sum(1 for line in path.read_text(encoding="utf-8").splitlines() if line.strip())

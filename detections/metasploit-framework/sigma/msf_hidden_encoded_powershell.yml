@@ -1,0 +1,22 @@
+title: "Detects PowerShell launched with hidden-window and non-interactive or no-profile options together with an encoded command or an in-memory download-and-execute expression, as produced by Metasploit PowerShell adapters and web delivery."
+name: msf_hidden_encoded_powershell
+status: experimental
+description: "Detects PowerShell launched with hidden-window and non-interactive or no-profile options together with an encoded command or an in-memory download-and-execute expression, as produced by Metasploit PowerShell adapters and web delivery."
+source_yaral: "detections/metasploit-framework/yaral/msf_hidden_encoded_powershell.yaral"
+translation_status: experimental_needs_backend_mapping_and_validation
+fidelity: partial
+schema_profile: schemas/sigma.yml
+assumptions_and_gaps: "Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend."
+references:
+  - "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+procedure_ids: "MSF-P02"
+log_source_prerequisites: "PROCESS_LAUNCH telemetry (Sysmon Event ID 1, Security 4688 with command line, auditd EXECVE or EDR) with parent and child image paths and command lines."
+logsource:
+  category: generic
+detection:
+  selection_event_type:
+    event.code: ["PROCESS_LAUNCH"]
+  condition: selection_event_type
+falsepositives:
+  - "Management agents and installers that run hidden encoded PowerShell."
+level: medium

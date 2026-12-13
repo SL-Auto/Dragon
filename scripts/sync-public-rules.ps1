@@ -29,7 +29,8 @@ foreach ($source in $catalog.sources) {
     if ($SourceId -and $source.id -notin $SourceId) { continue }
     if ($source.id -notmatch '^[a-z0-9][a-z0-9-]+$') { throw "Unsafe source id: $($source.id)" }
     if ($source.repository -notmatch '^https://github\.com/[^/]+/[^/]+(?:\.git)?$') { throw "Only allowlisted HTTPS GitHub repositories are supported: $($source.repository)" }
-    $useWsl = $source.PSObject.Properties.Name.Contains('use_wsl') -and $source.use_wsl
+    # WSL only works around Windows path limits; other hosts use native git.
+    $useWsl = $env:OS -eq 'Windows_NT' -and $source.PSObject.Properties.Name.Contains('use_wsl') -and $source.use_wsl
     $cacheName = if ($useWsl) { "$($source.id)-wsl" } else { $source.id }
     $cachePath = Join-Path $cacheRoot $cacheName
     $wslCachePath = if ($useWsl) { (& wsl wslpath -a $cachePath).Trim() } else { $null }

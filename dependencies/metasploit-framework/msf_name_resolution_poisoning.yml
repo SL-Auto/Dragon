@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: metasploit-framework
+rule_name: msf_name_resolution_poisoning
+canonical_path: detections/metasploit-framework/yaral/msf_name_resolution_poisoning.yaral
+canonical_sha256: f63c465a2ad0f5662e80d5b516152dadd7c1e74e14e841d7a4af36a12245e263
+description: "Detects one internal host sending LLMNR (5355) or NBNS (137) responses for five or more distinct names to three or more hosts within 10 minutes, the effect of auxiliary spoof modules."
+severity: medium
+procedure_ids: ["MSF-P14"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "NDR or Zeek telemetry for LLMNR and NBNS responses normalized with responder in principal.ip, queried name in network.dns.questions.name and requester in target.ip."
+atomic_event_types: ["NETWORK_DNS"]
+required_udm_fields: ["metadata.event_type", "network.dns.questions.name", "network.dns.response", "principal.ip", "principal.port", "target.ip"]
+correlation_window: "10m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Legitimate NBNS servers and misconfigured name services."
+references: "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+translations:
+  spl: { path: "detections/metasploit-framework/spl/msf_name_resolution_poisoning.spl", sha256: 8a6c13874df091c5766ddd668b76eaac8c307ca1ed01e068eb90d95bfb23c62c, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/metasploit-framework/kql/msf_name_resolution_poisoning.kql", sha256: 6948bee683f9f5dc472efab8ff06246b1e984eac3a914ce4edb76420c26cd15e, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/metasploit-framework/sql/msf_name_resolution_poisoning.sql", sha256: 7d757e543956f18d946fdc7bc23b0ccd9a906245077120c9233035253e5c7788, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/metasploit-framework/eql/msf_name_resolution_poisoning.eql", sha256: 91f17ce94d1bdf273aa8aca96151593bc601ff093f0d4a3dc35302cb6a7907c4, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/metasploit-framework/sigma/msf_name_resolution_poisoning.yml", sha256: 0e9c84a15a67e51f9397bb9cfefe3d5af1772f5d2e246d1d0ae60869edcb314e, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

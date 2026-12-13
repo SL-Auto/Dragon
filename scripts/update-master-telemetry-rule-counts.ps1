@@ -27,6 +27,7 @@ $aliases = @{
     'Microsoft Sysmon|2' = @('FILE_CREATION_TIME', 'FILE_MODIFICATION')
     'Microsoft Sysmon|3' = @('NETWORK_CONNECTION')
     'Microsoft Sysmon|7' = @('MODULE_LOAD')
+    'Microsoft Sysmon|8' = @('CreateRemoteThread')
     'Microsoft Sysmon|10' = @('PROCESS_OPEN', 'PROCESS_ACCESS')
     'Microsoft Sysmon|11' = @('FILE_CREATION')
     'Microsoft Sysmon|12' = @('REGISTRY_CREATION', 'REGISTRY_DELETION')

@@ -1,0 +1,14 @@
+// source_yaral: detections/metasploit-framework/yaral/msf_remote_thread_then_target_egress.yaral
+// translation_status: experimental_needs_backend_mapping_and_validation
+// fidelity: partial
+// rule_name: msf_remote_thread_then_target_egress
+// severity: high
+// procedure_ids: MSF-P03
+// description: Detects an unverified process creating a remote thread in another process, followed within 5 minutes by outbound connections from the target process, the Meterpreter migrate pattern where C2 continues from the injected process.
+// log_source_prerequisites: Sysmon Event ID 8 (CreateRemoteThread) with source and target process IDs, plus Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction, destination IP and port, host and stable process ID; optional signature verification status.
+// false_positives: Debuggers, accessibility and security tools that inject into processes.
+// references: reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md
+// assumptions_and_gaps: Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend.
+// schema_profile: schemas/elastic-ecs.yml
+// ECS assumption: event.code carries product IDs and event.action carries normalized event types.
+any where event.code in ("8", "NETWORK_CONNECTION") or event.action in ("8", "NETWORK_CONNECTION")

@@ -1,0 +1,31 @@
+rule msf_auth_failure_fanout {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects one source producing authentication failures for ten or more accounts, or against five or more hosts, within 10 minutes, the effect of auxiliary login scanners."
+    date = "2026-11-21"
+    status = "experimental"
+    severity = "MEDIUM"
+    severity_rationale = "Login scanners iterate accounts and hosts; misconfigurations overlap."
+    procedure_ids = "MSF-P13"
+    log_source_prerequisites = "Windows Security 4625 and 4771, and normalized USER_LOGIN failures with source IP, account and target host."
+    false_positives = "Misconfigured services and shared NAT sources."
+    references = "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay sanitized failure fixtures."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/metasploit-framework/detection-review.md"
+  events:
+    (
+      $e.metadata.product_event_type = /^(4625|4771)$/ or
+      ($e.metadata.event_type = "USER_LOGIN" and $e.security_result.action = "BLOCK")
+    )
+    $e.principal.ip = $source
+    $e.target.user.userid = $account
+  match:
+    $source over 10m
+  outcome:
+    $accounts = count_distinct($account)
+    $hosts = count_distinct($e.target.hostname)
+  condition:
+    $e and ($accounts >= 10 or $hosts >= 5)
+}

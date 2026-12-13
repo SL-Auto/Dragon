@@ -1,0 +1,22 @@
+title: "Detects an unverified process creating a remote thread in another process, followed within 5 minutes by outbound connections from the target process, the Meterpreter migrate pattern where C2 continues from the injected process."
+name: msf_remote_thread_then_target_egress
+status: experimental
+description: "Detects an unverified process creating a remote thread in another process, followed within 5 minutes by outbound connections from the target process, the Meterpreter migrate pattern where C2 continues from the injected process."
+source_yaral: "detections/metasploit-framework/yaral/msf_remote_thread_then_target_egress.yaral"
+translation_status: experimental_needs_backend_mapping_and_validation
+fidelity: partial
+schema_profile: schemas/sigma.yml
+assumptions_and_gaps: "Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend."
+references:
+  - "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+procedure_ids: "MSF-P03"
+log_source_prerequisites: "Sysmon Event ID 8 (CreateRemoteThread) with source and target process IDs, plus Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction, destination IP and port, host and stable process ID; optional signature verification status."
+logsource:
+  category: generic
+detection:
+  selection_event_type:
+    event.code: ["8", "NETWORK_CONNECTION"]
+  condition: selection_event_type
+falsepositives:
+  - "Debuggers, accessibility and security tools that inject into processes."
+level: high

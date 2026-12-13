@@ -1,0 +1,22 @@
+title: "Detects a process whose image is in /tmp, /dev/shm or /var/tmp making outbound connections, typical of dropped Linux payloads and mettle stages."
+name: msf_linux_temp_binary_egress
+status: experimental
+description: "Detects a process whose image is in /tmp, /dev/shm or /var/tmp making outbound connections, typical of dropped Linux payloads and mettle stages."
+source_yaral: "detections/metasploit-framework/yaral/msf_linux_temp_binary_egress.yaral"
+translation_status: experimental_needs_backend_mapping_and_validation
+fidelity: partial
+schema_profile: schemas/sigma.yml
+assumptions_and_gaps: "Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend."
+references:
+  - "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+procedure_ids: "MSF-P01"
+log_source_prerequisites: "Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction, destination IP and port, host and stable process ID; optional signature verification status."
+logsource:
+  category: generic
+detection:
+  selection_event_type:
+    event.code: ["NETWORK_CONNECTION"]
+  condition: selection_event_type
+falsepositives:
+  - "Installers and package managers executing helpers from /tmp."
+level: medium

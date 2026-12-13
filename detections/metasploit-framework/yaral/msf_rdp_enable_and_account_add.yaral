@@ -1,0 +1,31 @@
+rule msf_rdp_enable_and_account_add {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects Remote Desktop being enabled (fDenyTSConnections set to 0) and a local account being created or added to a privileged group on the same host within 30 minutes, the post/windows/manage/enable_rdp pattern."
+    date = "2026-11-21"
+    status = "experimental"
+    severity = "HIGH"
+    severity_rationale = "Enabling RDP and creating an account together opens a persistent remote-access path."
+    procedure_ids = "MSF-P10"
+    log_source_prerequisites = "REGISTRY_MODIFICATION (Sysmon Event ID 13) with value name and data; Security 4720 and 4732 with host."
+    false_positives = "Administrators enabling RDP during server setup."
+    references = "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay sanitized registry and account events on one host."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/metasploit-framework/detection-review.md"
+  events:
+    $r.metadata.event_type = "REGISTRY_MODIFICATION"
+    re.regex($r.target.registry.registry_value_name, `(?i)^fDenyTSConnections$`)
+    re.regex($r.target.registry.registry_value_data, `(?i)(^0$|DWORD \(0x00000000\))`)
+    $r.principal.hostname = $host
+
+    $a.metadata.product_event_type = /^(4720|4732)$/
+    $a.target.hostname = $host
+  match:
+    $host over 30m
+  outcome:
+    $accounts = array_distinct($a.target.user.userid)
+  condition:
+    $r and $a
+}

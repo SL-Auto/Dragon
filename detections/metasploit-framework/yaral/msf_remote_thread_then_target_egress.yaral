@@ -1,0 +1,35 @@
+rule msf_remote_thread_then_target_egress {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects an unverified process creating a remote thread in another process, followed within 5 minutes by outbound connections from the target process, the Meterpreter migrate pattern where C2 continues from the injected process."
+    date = "2026-11-21"
+    status = "experimental"
+    severity = "HIGH"
+    severity_rationale = "Remote-thread creation followed by new egress from the target links injection to a moved C2 channel."
+    procedure_ids = "MSF-P03"
+    log_source_prerequisites = "Sysmon Event ID 8 (CreateRemoteThread) with source and target process IDs, plus Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction, destination IP and port, host and stable process ID; optional signature verification status."
+    false_positives = "Debuggers, accessibility and security tools that inject into processes."
+    references = "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay a sanitized Sysmon Event ID 8 followed by egress from the target process."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/metasploit-framework/detection-review.md"
+  events:
+    $t.metadata.product_event_type = "8"
+    $t.principal.hostname = $host
+    $t.target.process.product_specific_process_id = $target
+    $t.principal.process.file.signature_info.verification_status != "VERIFIED"
+
+    $n.metadata.event_type = "NETWORK_CONNECTION"
+    $n.network.direction = "OUTBOUND"
+    $n.principal.hostname = $host
+    $n.principal.process.product_specific_process_id = $target
+
+    $t.metadata.event_timestamp.seconds <= $n.metadata.event_timestamp.seconds
+  match:
+    $host, $target over 5m
+  outcome:
+    $sources = array_distinct($t.principal.process.file.full_path)
+  condition:
+    $t and $n
+}

@@ -1,0 +1,17 @@
+// source_yaral: detections/metasploit-framework/yaral/msf_linux_temp_binary_egress.yaral
+// translation_status: experimental_needs_backend_mapping_and_validation
+// fidelity: partial
+// rule_name: msf_linux_temp_binary_egress
+// severity: medium
+// procedure_ids: MSF-P01
+// description: Detects a process whose image is in /tmp, /dev/shm or /var/tmp making outbound connections, typical of dropped Linux payloads and mettle stages.
+// log_source_prerequisites: Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction, destination IP and port, host and stable process ID; optional signature verification status.
+// false_positives: Installers and package managers executing helpers from /tmp.
+// references: reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md
+// assumptions_and_gaps: Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend.
+// schema_profile: schemas/sentinel-asim.yml
+NormalizedEvents
+| where ProductEventType in ("NETWORK_CONNECTION") or EventType in ("NETWORK_CONNECTION")
+| summarize EventCount=count(), ObservedEventTypes=make_set(ProductEventType) by Hostname, UserId
+| where EventCount > 0
+| extend CanonicalRule="msf_linux_temp_binary_egress"

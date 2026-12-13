@@ -1,0 +1,32 @@
+rule msf_scanner_flow_breadth {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects one internal source probing one hundred or more distinct hosts or ports within 5 minutes in flow telemetry, the effect of auxiliary scanners and exploit sweeps."
+    date = "2026-11-21"
+    status = "experimental"
+    severity = "MEDIUM"
+    severity_rationale = "Scanning breadth is tool-agnostic; approved scanners overlap."
+    procedure_ids = "MSF-P12,MSF-P13"
+    log_source_prerequisites = "NDR, firewall or flow telemetry (NETWORK_CONNECTION or NETWORK_FLOW) with source and destination IP and port."
+    false_positives = "Approved vulnerability scanners and monitoring."
+    references = "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay sanitized flow sweeps."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/metasploit-framework/detection-review.md"
+  events:
+    $e.metadata.event_type = /^(NETWORK_CONNECTION|NETWORK_FLOW)$/
+    $e.principal.ip = $source
+    (
+      net.ip_in_range_cidr($e.principal.ip, "10.0.0.0/8") or
+      net.ip_in_range_cidr($e.principal.ip, "172.16.0.0/12") or
+      net.ip_in_range_cidr($e.principal.ip, "192.168.0.0/16")
+    )
+  match:
+    $source over 5m
+  outcome:
+    $hosts = count_distinct($e.target.ip)
+    $ports = count_distinct($e.target.port)
+  condition:
+    $e and ($hosts >= 100 or $ports >= 100)
+}

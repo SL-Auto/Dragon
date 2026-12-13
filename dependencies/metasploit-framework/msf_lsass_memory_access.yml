@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: metasploit-framework
+rule_name: msf_lsass_memory_access
+canonical_path: detections/metasploit-framework/yaral/msf_lsass_memory_access.yaral
+canonical_sha256: cf3387cdfd17df663d1149c8bb6f94c0901779554911f5a8c75a5c3dd5459d07
+description: "Detects a non-system, unverified process opening LSASS with memory-read access (GrantedAccess 0x1010, 0x1410, 0x1438 or 0x1fffff), the effect of hashdump, kiwi and credential post modules."
+severity: high
+procedure_ids: ["MSF-P04", "MSF-P05", "MSF-P09"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "Sysmon Event ID 10 (PROCESS_OPEN) with target image, granted access and source image."
+atomic_event_types: []
+required_udm_fields: ["metadata.event_type", "principal.hostname", "principal.process.file.full_path", "principal.process.file.signature_info.verification_status", "target.process.access_mask", "target.process.file.full_path"]
+correlation_window: "30m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "EDR, antivirus and backup agents; approve by signer."
+references: "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+translations:
+  spl: { path: "detections/metasploit-framework/spl/msf_lsass_memory_access.spl", sha256: b9d3a7a98c4b6fc366e43277eaa50f859ed08579b81be40df8ed14e91bd4807c, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/metasploit-framework/kql/msf_lsass_memory_access.kql", sha256: 1379858cc75dbc266776e5428967b2f4dccda1fba93dde89940ab52d7b7e65a0, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/metasploit-framework/sql/msf_lsass_memory_access.sql", sha256: 34e877e060e8c8e3663b5cfaf68e4c4ce3fa82f296d6b1cc01d176865bb3e230, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/metasploit-framework/eql/msf_lsass_memory_access.eql", sha256: 02f00d20d87e90ecfb5a64330b4d5701729451c442457ce846198574a43f7be9, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/metasploit-framework/sigma/msf_lsass_memory_access.yml", sha256: 086d982cdf63952de60fa6518c4b78c379289864a4fba5115e5b1a903148347d, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

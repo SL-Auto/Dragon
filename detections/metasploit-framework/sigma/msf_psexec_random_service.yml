@@ -1,0 +1,22 @@
+title: "Detects a service installed with an eight-letter alphabetic name and a sixteen-letter alphabetic display name, the Metasploit SMB psexec default naming."
+name: msf_psexec_random_service
+status: experimental
+description: "Detects a service installed with an eight-letter alphabetic name and a sixteen-letter alphabetic display name, the Metasploit SMB psexec default naming."
+source_yaral: "detections/metasploit-framework/yaral/msf_psexec_random_service.yaral"
+translation_status: experimental_needs_backend_mapping_and_validation
+fidelity: partial
+schema_profile: schemas/sigma.yml
+assumptions_and_gaps: "Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend."
+references:
+  - "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+procedure_ids: "MSF-P12"
+log_source_prerequisites: "Windows System 7045 and Security 4697 normalized with service name in target.resource.name, display name in additional.fields['displayName'] and image path in target.process.command_line."
+logsource:
+  category: generic
+detection:
+  selection_event_type:
+    event.code: ["4697", "7045"]
+  condition: selection_event_type
+falsepositives:
+  - "Software installers that generate random service names of the same lengths."
+level: high

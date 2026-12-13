@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: metasploit-framework
+rule_name: msf_scanner_flow_breadth
+canonical_path: detections/metasploit-framework/yaral/msf_scanner_flow_breadth.yaral
+canonical_sha256: 17b9d78e015741bba1b922931cde0e8ed83c3b592584cadf9d23d99942ea5d8f
+description: "Detects one internal source probing one hundred or more distinct hosts or ports within 5 minutes in flow telemetry, the effect of auxiliary scanners and exploit sweeps."
+severity: medium
+procedure_ids: ["MSF-P12", "MSF-P13"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "NDR, firewall or flow telemetry (NETWORK_CONNECTION or NETWORK_FLOW) with source and destination IP and port."
+atomic_event_types: []
+required_udm_fields: ["metadata.event_type", "principal.ip", "target.ip", "target.port"]
+correlation_window: "5m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Approved vulnerability scanners and monitoring."
+references: "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+translations:
+  spl: { path: "detections/metasploit-framework/spl/msf_scanner_flow_breadth.spl", sha256: e5caf889c1691d3e01975059670563829c50614766dcf5ecce5208855b63110c, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/metasploit-framework/kql/msf_scanner_flow_breadth.kql", sha256: ce0e0a745249bc1eb1be8f1cdb885da24f2461c1f3f324ff1223eafeade046cf, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/metasploit-framework/sql/msf_scanner_flow_breadth.sql", sha256: f7b92ae7f6c5c492f0c8cdf01b8d5bdd7415827e674337d3ee3a1bb8df5bd905, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/metasploit-framework/eql/msf_scanner_flow_breadth.eql", sha256: a60978f236f789efe5378c6848040e8cd10f395afbfeb02f12d64217ff00aa46, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/metasploit-framework/sigma/msf_scanner_flow_breadth.yml", sha256: 474825338f7f46f1d6bb3275f539c929283f0776a48744cc3dd2224a866bb3b6, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

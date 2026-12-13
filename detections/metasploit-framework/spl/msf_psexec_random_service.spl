@@ -1,0 +1,17 @@
+# source_yaral: detections/metasploit-framework/yaral/msf_psexec_random_service.yaral
+# translation_status: experimental_needs_backend_mapping_and_validation
+# fidelity: partial
+# rule_name: msf_psexec_random_service
+# severity: high
+# procedure_ids: MSF-P12
+# description: Detects a service installed with an eight-letter alphabetic name and a sixteen-letter alphabetic display name, the Metasploit SMB psexec default naming.
+# log_source_prerequisites: Windows System 7045 and Security 4697 normalized with service name in target.resource.name, display name in additional.fields['displayName'] and image path in target.process.command_line.
+# false_positives: Software installers that generate random service names of the same lengths.
+# references: reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md
+# assumptions_and_gaps: Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend.
+# schema_profile: schemas/splunk-cim.yml
+index=<configured_index>
+| where in(coalesce('metadata.product_event_type','metadata.event_type'), "4697", "7045")
+| eval canonical_rule="msf_psexec_random_service"
+| stats count values('metadata.product_event_type') as observed_event_types by 'principal.hostname', 'principal.user.userid'
+| where count > 0

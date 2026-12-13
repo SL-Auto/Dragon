@@ -4,6 +4,14 @@ All notable agent capabilities and workflow changes are recorded here. The struc
 
 ## Unreleased
 
+- Support unattended cloud runs from a fresh Linux clone. `runs/` and `state/` are now tracked so each run can resume from the last, `.gitattributes` preserves hash-pinned journal bytes, and `scripts/setup-cloud.sh` installs a checksum-verified PowerShell 7 and PyYAML and builds the knowledge index.
+
+- Generated indexes use one ordinal sort order on every host. Windows PowerShell 5.1 and PowerShell 7 previously ordered names differently, so each reported the other's index as stale.
+
+- Journal validation checks the recorded timestamp text, because PowerShell 7 converts JSON timestamps to dates. Public-rule sync uses WSL only on Windows.
+
+- Serialize action journal sequence assignment and append across processes. Validation recognizes two hash-pinned historical sequence corrections while preserving the original events.
+
 - Include historical daily run narratives and the root-level 2026-08-22 findings report in knowledge retrieval.
 
 ### Fixed

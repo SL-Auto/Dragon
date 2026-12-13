@@ -1,0 +1,14 @@
+// source_yaral: detections/metasploit-framework/yaral/msf_name_resolution_poisoning.yaral
+// translation_status: experimental_needs_backend_mapping_and_validation
+// fidelity: partial
+// rule_name: msf_name_resolution_poisoning
+// severity: medium
+// procedure_ids: MSF-P14
+// description: Detects one internal host sending LLMNR (5355) or NBNS (137) responses for five or more distinct names to three or more hosts within 10 minutes, the effect of auxiliary spoof modules.
+// log_source_prerequisites: NDR or Zeek telemetry for LLMNR and NBNS responses normalized with responder in principal.ip, queried name in network.dns.questions.name and requester in target.ip.
+// false_positives: Legitimate NBNS servers and misconfigured name services.
+// references: reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md
+// assumptions_and_gaps: Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend.
+// schema_profile: schemas/elastic-ecs.yml
+// ECS assumption: event.code carries product IDs and event.action carries normalized event types.
+any where event.code in ("NETWORK_DNS") or event.action in ("NETWORK_DNS")

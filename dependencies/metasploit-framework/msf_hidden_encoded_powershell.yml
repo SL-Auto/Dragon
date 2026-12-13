@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: metasploit-framework
+rule_name: msf_hidden_encoded_powershell
+canonical_path: detections/metasploit-framework/yaral/msf_hidden_encoded_powershell.yaral
+canonical_sha256: a86d349298e729620e716811bf709f82147bf9e1502c22c8768194c0eac1a738
+description: "Detects PowerShell launched with hidden-window and non-interactive or no-profile options together with an encoded command or an in-memory download-and-execute expression, as produced by Metasploit PowerShell adapters and web delivery."
+severity: medium
+procedure_ids: ["MSF-P02"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "PROCESS_LAUNCH telemetry (Sysmon Event ID 1, Security 4688 with command line, auditd EXECVE or EDR) with parent and child image paths and command lines."
+atomic_event_types: ["PROCESS_LAUNCH"]
+required_udm_fields: ["metadata.event_type", "principal.hostname", "principal.process.file.full_path", "target.process.command_line", "target.process.file.full_path"]
+correlation_window: "30m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Management agents and installers that run hidden encoded PowerShell."
+references: "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+translations:
+  spl: { path: "detections/metasploit-framework/spl/msf_hidden_encoded_powershell.spl", sha256: 0a3b284759c576b3ef4fdc1fc90fc1a493d92fe0e70706ec180e2bc01327e526, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/metasploit-framework/kql/msf_hidden_encoded_powershell.kql", sha256: eb37ceeea567d3a173bda7e18802119bfc09d83fa7dd5169529949e8c1a65746, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/metasploit-framework/sql/msf_hidden_encoded_powershell.sql", sha256: 8cf419a8bdebc7b762a75394406f67581f4771f2e812306f828f35f1d6e3d07c, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/metasploit-framework/eql/msf_hidden_encoded_powershell.eql", sha256: 10da0f72fba56fdef95d2a1f2632b1261ff49bb79ba6361662249a6b22a1ead0, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/metasploit-framework/sigma/msf_hidden_encoded_powershell.yml", sha256: 97e00d02ddef2882b4b17ea336d510f3c78283790ebdacd631b735a339ec3a14, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

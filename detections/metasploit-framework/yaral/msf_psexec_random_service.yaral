@@ -1,0 +1,28 @@
+rule msf_psexec_random_service {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects a service installed with an eight-letter alphabetic name and a sixteen-letter alphabetic display name, the Metasploit SMB psexec default naming."
+    date = "2026-11-21"
+    status = "experimental"
+    severity = "HIGH"
+    severity_rationale = "Random mixed-case names of exactly these lengths are the module defaults and are unusual for real services; operators can override them."
+    procedure_ids = "MSF-P12"
+    log_source_prerequisites = "Windows System 7045 and Security 4697 normalized with service name in target.resource.name, display name in additional.fields['displayName'] and image path in target.process.command_line."
+    false_positives = "Software installers that generate random service names of the same lengths."
+    references = "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay a sanitized 7045 with an 8-letter name and 16-letter display name."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/metasploit-framework/detection-review.md"
+  events:
+    $e.metadata.product_event_type = /^(7045|4697)$/
+    re.regex($e.target.resource.name, `^[A-Za-z]{8}$`)
+    re.regex($e.additional.fields["displayName"], `^[A-Za-z]{16}$`)
+    $e.principal.hostname = $host
+  match:
+    $host over 1h
+  outcome:
+    $images = array_distinct($e.target.process.command_line)
+  condition:
+    $e
+}

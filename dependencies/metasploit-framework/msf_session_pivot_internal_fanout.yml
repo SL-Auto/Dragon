@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: metasploit-framework
+rule_name: msf_session_pivot_internal_fanout
+canonical_path: detections/metasploit-framework/yaral/msf_session_pivot_internal_fanout.yaral
+canonical_sha256: 97796782274bd9ac6ef825432287374f0e3ecb8613c951ea6ec65ba13a205e96
+description: "Detects an unverified process holding external egress while connecting to ten or more internal hosts or ports within 15 minutes, the portfwd, route and SOCKS pivot effect."
+severity: high
+procedure_ids: ["MSF-P08"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction, destination IP and port, host and stable process ID; optional signature verification status."
+atomic_event_types: ["NETWORK_CONNECTION"]
+required_udm_fields: ["metadata.event_type", "network.direction", "principal.hostname", "principal.process.file.signature_info.verification_status", "principal.process.product_specific_process_id", "target.ip", "target.port"]
+correlation_window: "15m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Unsigned management agents with internet egress."
+references: "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+translations:
+  spl: { path: "detections/metasploit-framework/spl/msf_session_pivot_internal_fanout.spl", sha256: 90747d31915643cc1080cf8abb21e323e92d724b54d4939bbc10327d5a798e7f, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/metasploit-framework/kql/msf_session_pivot_internal_fanout.kql", sha256: 845dbfcb731d30668270885889372236a2356a4c7dd7c94e24bb5352202e3e01, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/metasploit-framework/sql/msf_session_pivot_internal_fanout.sql", sha256: 866472dea0830c0847a2f8fa29ba65b97f00c0787291e6098f817250fcd40fec, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/metasploit-framework/eql/msf_session_pivot_internal_fanout.eql", sha256: 4898515f754e81467384c862634b63bc2fea2af0babaf5e39329044f140016ef, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/metasploit-framework/sigma/msf_session_pivot_internal_fanout.yml", sha256: ecd6980b0b5fae586bb4a160c030af485046291c0f2aa1416db1def0275ce650, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

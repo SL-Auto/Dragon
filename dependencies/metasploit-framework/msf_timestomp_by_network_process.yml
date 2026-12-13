@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: metasploit-framework
+rule_name: msf_timestomp_by_network_process
+canonical_path: detections/metasploit-framework/yaral/msf_timestomp_by_network_process.yaral
+canonical_sha256: 9eb72a15cd2354399f8468d1ba0fdaf34961926b1b912ff9cfeee2e83905b352
+description: "Detects a file creation-time change (Sysmon Event ID 2) made by an unverified process that has made outbound connections within 15 minutes, the timestomp effect from an implant."
+severity: medium
+procedure_ids: ["MSF-P07"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "Sysmon Event ID 2 (FILE_CREATION_TIME / FILE_MODIFICATION) with process ID, plus Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction, destination IP and port, host and stable process ID; optional signature verification status."
+atomic_event_types: ["2", "NETWORK_CONNECTION"]
+required_udm_fields: ["metadata.event_type", "metadata.product_event_type", "network.direction", "principal.hostname", "principal.process.file.signature_info.verification_status", "principal.process.product_specific_process_id", "target.file.full_path"]
+correlation_window: "15m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Installers, archive extractors and file-sync tools."
+references: "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+translations:
+  spl: { path: "detections/metasploit-framework/spl/msf_timestomp_by_network_process.spl", sha256: 2801ad81d1b1f1460de0db8f57f108a6a3be3f01dfe83e71fec5334ec791e7d6, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/metasploit-framework/kql/msf_timestomp_by_network_process.kql", sha256: ac853d8a6aca75150d71a6bb0e23bc40270f4bc0d336d319f580693031b61a75, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/metasploit-framework/sql/msf_timestomp_by_network_process.sql", sha256: e7fa37c8a418b89fc13812f12081cd7b6810729171b40644762d14451f3dc941, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/metasploit-framework/eql/msf_timestomp_by_network_process.eql", sha256: 9ec30f1a82384f22f96825c7090958348d71447fced153a8f5662df117d3393d, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/metasploit-framework/sigma/msf_timestomp_by_network_process.yml", sha256: ce76c264da51d1cce6c26093520cb92cc6f61146b1f5bf83cc9f79a4514abd6b, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

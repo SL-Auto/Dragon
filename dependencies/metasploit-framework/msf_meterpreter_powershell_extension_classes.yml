@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: metasploit-framework
+rule_name: msf_meterpreter_powershell_extension_classes
+canonical_path: detections/metasploit-framework/yaral/msf_meterpreter_powershell_extension_classes.yaral
+canonical_sha256: 8b1d452e5769ef1d538a72644fe7ece527d03f34ffa09796cd56d95a4a3ed7db
+description: "Detects PowerShell script blocks referencing the Meterpreter PowerShell extension classes (MSF.Powershell, MSF.Powershell.Meterpreter and its Kiwi and Transport namespaces), logged when the extension runs PowerShell inside a session."
+severity: high
+procedure_ids: ["MSF-P03", "MSF-P05", "MSF-P09"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "PowerShell script-block logging (Event 4104) normalized with ScriptBlockText in additional.fields['ScriptBlockText'] and host."
+atomic_event_types: ["4104"]
+required_udm_fields: ["additional.fields", "metadata.product_event_type", "principal.hostname", "principal.user.userid"]
+correlation_window: "1h"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Security research and authorized testing."
+references: "reports/metasploit-framework/source-analysis.md#procedure-analysis; public-rules/comparisons/metasploit-framework/msf_hidden_encoded_powershell.md; reviews/metasploit-framework/detection-review.md#msf-dr-09"
+translations:
+  spl: { path: "detections/metasploit-framework/spl/msf_meterpreter_powershell_extension_classes.spl", sha256: 7d514b22458166e51e4cfb6802ab9c4e87200bcee602565542aac1045d0ef24f, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/metasploit-framework/kql/msf_meterpreter_powershell_extension_classes.kql", sha256: e9fbefaaeeab48f717bf6acb4e490e6d092d716bdf2c4d3e6dc3c6fbd1b13807, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/metasploit-framework/sql/msf_meterpreter_powershell_extension_classes.sql", sha256: 7ff6792a7f71045f0fdeea6f2204f280c622c1da205c12c178244032bc9935c4, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/metasploit-framework/eql/msf_meterpreter_powershell_extension_classes.eql", sha256: 8b185c93cf1cd301132dfceb0c03e90c03949c47e7750705a04d5843d6c061ee, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/metasploit-framework/sigma/msf_meterpreter_powershell_extension_classes.yml", sha256: 7818145a1bafec1b686beebb2c7ce518936aba7aee945ce2a77aca338d4cf6e4, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

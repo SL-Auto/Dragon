@@ -1,0 +1,17 @@
+// source_yaral: detections/metasploit-framework/yaral/msf_uac_bypass_shell_open_command.yaral
+// translation_status: experimental_needs_backend_mapping_and_validation
+// fidelity: partial
+// rule_name: msf_uac_bypass_shell_open_command
+// severity: high
+// procedure_ids: MSF-P11
+// description: Detects writes to per-user class shell-open-command keys (HKCU Software Classes ms-settings, mscfile, exefile, Folder or Launcher.SystemSettings shell open command) used by UAC-bypass local exploits.
+// log_source_prerequisites: REGISTRY_MODIFICATION telemetry (Sysmon Event ID 12/13 or EDR) with key path, value and process.
+// false_positives: Software that registers per-user file associations under these classes (rare for ms-settings and mscfile).
+// references: reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md
+// assumptions_and_gaps: Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend.
+// schema_profile: schemas/sentinel-asim.yml
+NormalizedEvents
+| where ProductEventType in ("REGISTRY_CREATION", "REGISTRY_MODIFICATION") or EventType in ("REGISTRY_CREATION", "REGISTRY_MODIFICATION")
+| summarize EventCount=count(), ObservedEventTypes=make_set(ProductEventType) by Hostname, UserId
+| where EventCount > 0
+| extend CanonicalRule="msf_uac_bypass_shell_open_command"

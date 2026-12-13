@@ -1,0 +1,29 @@
+rule msf_getsystem_pipe_echo_process {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects cmd or PowerShell launched with an echo whose output is redirected into a local named pipe, the process the getsystem service runs; it catches the technique when service-installation logging is missing."
+    date = "2026-11-21"
+    status = "experimental"
+    severity = "HIGH"
+    severity_rationale = "Writing to a local pipe through a shell redirection has no routine administrative use and is the core of the named-pipe impersonation technique."
+    procedure_ids = "MSF-P04"
+    log_source_prerequisites = "PROCESS_LAUNCH telemetry (Sysmon Event ID 1, Security 4688 with command line) with image and command line."
+    false_positives = "None expected."
+    references = "reports/metasploit-framework/source-analysis.md#procedure-analysis; public-rules/comparisons/metasploit-framework/msf_getsystem_named_pipe_service.md; reviews/metasploit-framework/detection-review.md#msf-dr-08"
+    validation_status = "needs_validation"
+    validation_method = "Replay sanitized process launches of cmd echo redirected to a pipe path."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/metasploit-framework/detection-review.md"
+  events:
+    $p.metadata.event_type = "PROCESS_LAUNCH"
+    re.regex($p.target.process.file.full_path, `(?i)\\(cmd|powershell)\.exe$`)
+    re.regex($p.target.process.command_line, `(?i)echo\s+\S+\s*>\s*\\\\\.\\pipe\\`)
+    $p.principal.hostname = $host
+  match:
+    $host over 1h
+  outcome:
+    $command_lines = array_distinct($p.target.process.command_line)
+    $parents = array_distinct($p.principal.process.file.full_path)
+  condition:
+    $p
+}

@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: metasploit-framework
+rule_name: msf_linux_temp_binary_egress
+canonical_path: detections/metasploit-framework/yaral/msf_linux_temp_binary_egress.yaral
+canonical_sha256: 253eedf3e710bea4ab5f86042bfb03425399f480a540bde1892ebf6d00461c1a
+description: "Detects a process whose image is in /tmp, /dev/shm or /var/tmp making outbound connections, typical of dropped Linux payloads and mettle stages."
+severity: medium
+procedure_ids: ["MSF-P01"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction, destination IP and port, host and stable process ID; optional signature verification status."
+atomic_event_types: ["NETWORK_CONNECTION"]
+required_udm_fields: ["metadata.event_type", "network.direction", "principal.hostname", "principal.process.file.full_path", "target.ip"]
+correlation_window: "30m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Installers and package managers executing helpers from /tmp."
+references: "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+translations:
+  spl: { path: "detections/metasploit-framework/spl/msf_linux_temp_binary_egress.spl", sha256: 3377ce0266bb697519f4acee289293ca4645a96d982d10f6f25fccc69b655149, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/metasploit-framework/kql/msf_linux_temp_binary_egress.kql", sha256: 9339455bb84116d8460a1313441915e0afce66001de38407296b652fba1df0a6, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/metasploit-framework/sql/msf_linux_temp_binary_egress.sql", sha256: 0578d5b2f995d00dc1a5d953a667002727cb1ebf780979597dd8c6a7ba11c624, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/metasploit-framework/eql/msf_linux_temp_binary_egress.eql", sha256: dddf3d7c3fbc994cdf84c3addaff278a432782f7e142bb6982528ba54e9fe3be, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/metasploit-framework/sigma/msf_linux_temp_binary_egress.yml", sha256: e90801cfa03fcf4ff7763e1847d1aafc6d248ad6bace19b2bfa0103363f5fdf6, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

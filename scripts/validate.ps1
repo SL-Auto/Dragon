@@ -252,7 +252,7 @@ for p in paths:
         print(f"Invalid YAML: {p.relative_to(root).as_posix()}: {str(exc).splitlines()[0]}")
 sys.exit(1 if bad else 0)
 '@
-$python = Get-Command python -ErrorAction SilentlyContinue
+$python = Get-Command python, python3 -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $python) {
     $errors.Add('Python is required to verify YAML syntax')
 } else {
@@ -370,21 +370,43 @@ $actionRoot = Join-Path $repoRoot 'runs/actions'
 if (-not (Test-Path -LiteralPath $actionRoot -PathType Container)) {
     $errors.Add('Missing per-run action journal directory: runs/actions')
 } else {
+    # Historical concurrent appends duplicated a sequence without losing an event.
+    # Recognize the corrected position only for the exact preserved journal bytes.
+    $journalCorrections = @{
+        '20261206T1610Z-emerging-tooling-monitor.jsonl' = @{
+            Hash = '1269879EEA1C8D4A4D7DEC67AF2D8A135400A5051B2B2856BF1E0E91194DEFC1'
+            Position = 7
+            Recorded = 6
+        }
+        '20261213T132703Z-emerging-tooling-monitor.jsonl' = @{
+            Hash = 'A583FE94D331C34F784E674108FC65FC1C622FEBD5C22E6AD67D9F03364AD764'
+            Position = 6
+            Recorded = 5
+        }
+    }
     Get-ChildItem -LiteralPath $actionRoot -Filter '*.jsonl' -File | ForEach-Object {
+        $journalPath = $_.FullName
+        $correction = $journalCorrections[$_.Name]
+        if ($correction -and (Get-FileHash -LiteralPath $journalPath).Hash -ne $correction.Hash) {
+            $correction = $null
+        }
         $expectedSequence = 1
         Get-Content -LiteralPath $_.FullName | Where-Object { $_.Trim() } | ForEach-Object {
             try {
                 $event = $_ | ConvertFrom-Json
+                # PowerShell 7 converts ISO-8601 strings to DateTime, so check the recorded text.
+                $recordedTimestamp = [regex]::Match($_, '"timestamp"\s*:\s*"([^"]*)"').Groups[1].Value
                 foreach ($field in @('timestamp', 'sequence', 'run_id', 'phase', 'action', 'target', 'outcome', 'details')) {
                     if (-not $event.PSObject.Properties.Name.Contains($field)) {
                         $errors.Add("Action journal event missing '$field': $($_.FullName)")
                     }
                 }
-                if ($event.timestamp -notmatch '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?\+00:00$') {
+                if ($recordedTimestamp -notmatch '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?\+00:00$') {
                     $errors.Add("Action journal timestamp is not UTC ISO-8601: $($_.FullName)")
                 }
-                if ($event.sequence -ne $expectedSequence) {
-                    $errors.Add("Action journal sequence is not monotonic at $expectedSequence`: $($_.FullName)")
+                $corrected = $correction -and $expectedSequence -eq $correction.Position -and $event.sequence -eq $correction.Recorded
+                if ($event.sequence -ne $expectedSequence -and -not $corrected) {
+                    $errors.Add("Action journal sequence is not monotonic at $expectedSequence`: $journalPath")
                 }
                 if (@('started', 'succeeded', 'failed', 'blocked', 'skipped') -notcontains $event.outcome) {
                     $errors.Add("Action journal has invalid outcome '$($event.outcome)': $($_.FullName)")

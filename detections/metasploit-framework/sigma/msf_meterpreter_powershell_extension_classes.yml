@@ -1,0 +1,22 @@
+title: "Detects PowerShell script blocks referencing the Meterpreter PowerShell extension classes (MSF.Powershell, MSF.Powershell.Meterpreter and its Kiwi and Transport namespaces), logged when the extension runs PowerShell inside a session."
+name: msf_meterpreter_powershell_extension_classes
+status: experimental
+description: "Detects PowerShell script blocks referencing the Meterpreter PowerShell extension classes (MSF.Powershell, MSF.Powershell.Meterpreter and its Kiwi and Transport namespaces), logged when the extension runs PowerShell inside a session."
+source_yaral: "detections/metasploit-framework/yaral/msf_meterpreter_powershell_extension_classes.yaral"
+translation_status: experimental_needs_backend_mapping_and_validation
+fidelity: partial
+schema_profile: schemas/sigma.yml
+assumptions_and_gaps: "Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend."
+references:
+  - "reports/metasploit-framework/source-analysis.md#procedure-analysis; public-rules/comparisons/metasploit-framework/msf_hidden_encoded_powershell.md; reviews/metasploit-framework/detection-review.md#msf-dr-09"
+procedure_ids: "MSF-P03,MSF-P05,MSF-P09"
+log_source_prerequisites: "PowerShell script-block logging (Event 4104) normalized with ScriptBlockText in additional.fields['ScriptBlockText'] and host."
+logsource:
+  category: generic
+detection:
+  selection_event_type:
+    event.code: ["4104"]
+  condition: selection_event_type
+falsepositives:
+  - "Security research and authorized testing."
+level: high

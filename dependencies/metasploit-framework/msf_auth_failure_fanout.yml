@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: metasploit-framework
+rule_name: msf_auth_failure_fanout
+canonical_path: detections/metasploit-framework/yaral/msf_auth_failure_fanout.yaral
+canonical_sha256: 3407d3d04b9c019afab759461a7e7272419454d01689116a04bced2fe4a910e0
+description: "Detects one source producing authentication failures for ten or more accounts, or against five or more hosts, within 10 minutes, the effect of auxiliary login scanners."
+severity: medium
+procedure_ids: ["MSF-P13"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "Windows Security 4625 and 4771, and normalized USER_LOGIN failures with source IP, account and target host."
+atomic_event_types: ["USER_LOGIN"]
+required_udm_fields: ["metadata.event_type", "metadata.product_event_type", "principal.ip", "security_result.action", "target.hostname", "target.user.userid"]
+correlation_window: "10m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Misconfigured services and shared NAT sources."
+references: "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+translations:
+  spl: { path: "detections/metasploit-framework/spl/msf_auth_failure_fanout.spl", sha256: d88c3f62655b533931fa59d37a4e0491432952c734c754e673321347f95ce7dd, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/metasploit-framework/kql/msf_auth_failure_fanout.kql", sha256: 83dc2e421668507f17b7273af5856d510560cca68618b0f13d8ff0d6b84e9274, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/metasploit-framework/sql/msf_auth_failure_fanout.sql", sha256: 4c7516cebad27576dd6a72da5f59774b5833f8714b918dadc985816b7835a56b, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/metasploit-framework/eql/msf_auth_failure_fanout.eql", sha256: e91147b28e95042fab7b33d85cd913f8e8412163101b50f5c44cfe31d58869f5, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/metasploit-framework/sigma/msf_auth_failure_fanout.yml", sha256: b00a1a9214e1ac8e07f2104235cb398c363ca4639acedebe33c3c6d1bdd3cdca, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

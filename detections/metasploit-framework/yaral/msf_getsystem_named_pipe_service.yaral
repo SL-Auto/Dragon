@@ -1,0 +1,27 @@
+rule msf_getsystem_named_pipe_service {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects a service whose image path echoes data into a local named pipe (cmd /c echo with output redirected to a pipe), the Meterpreter getsystem named-pipe impersonation technique; the module names these services with random six-letter lowercase strings, reported for triage but not required."
+    date = "2026-11-21"
+    status = "experimental"
+    severity = "HIGH"
+    severity_rationale = "A service whose only purpose is to write to a pipe exists to make SYSTEM connect to an attacker-controlled pipe; legitimate services do not do this."
+    procedure_ids = "MSF-P04"
+    log_source_prerequisites = "Windows System 7045 and Security 4697 normalized with service name in target.resource.name, display name in additional.fields['displayName'] and image path in target.process.command_line."
+    false_positives = "None expected."
+    references = "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay a sanitized 7045 with the pipe-echo image path and a six-letter service name."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/metasploit-framework/detection-review.md"
+  events:
+    $e.metadata.product_event_type = /^(7045|4697)$/
+    re.regex($e.target.process.command_line, `(?i)echo\s+\S+\s*>\s*\\\\\.\\pipe\\`)
+    $e.principal.hostname = $host
+  match:
+    $host over 1h
+  outcome:
+    $services = array_distinct($e.target.resource.name)
+  condition:
+    $e
+}

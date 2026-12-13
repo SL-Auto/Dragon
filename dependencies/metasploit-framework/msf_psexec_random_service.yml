@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: metasploit-framework
+rule_name: msf_psexec_random_service
+canonical_path: detections/metasploit-framework/yaral/msf_psexec_random_service.yaral
+canonical_sha256: f761e7df4fb4a53979db297b44a7a4150412b3c14ddb10c0ff9941ae8e6a06cd
+description: "Detects a service installed with an eight-letter alphabetic name and a sixteen-letter alphabetic display name, the Metasploit SMB psexec default naming."
+severity: high
+procedure_ids: ["MSF-P12"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "Windows System 7045 and Security 4697 normalized with service name in target.resource.name, display name in additional.fields['displayName'] and image path in target.process.command_line."
+atomic_event_types: []
+required_udm_fields: ["additional.fields", "metadata.product_event_type", "principal.hostname", "target.process.command_line", "target.resource.name"]
+correlation_window: "1h"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Software installers that generate random service names of the same lengths."
+references: "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+translations:
+  spl: { path: "detections/metasploit-framework/spl/msf_psexec_random_service.spl", sha256: 07406728e2aa4d388e7a1f69af6d6ff4ab602fc6cb51e98f2a8a20616bdf061c, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/metasploit-framework/kql/msf_psexec_random_service.kql", sha256: d5b27d0abe4cad8f791da37b6b5626e144a6de5e80aa3b315e1a1b266f0e4bae, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/metasploit-framework/sql/msf_psexec_random_service.sql", sha256: 69591b3af61efc9f1ff0ee1a9e4cf7acd0ebacda46585a0fdff252baa5f737f0, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/metasploit-framework/eql/msf_psexec_random_service.eql", sha256: 7c37e3ca0383b903239efc6250479eca84bd3b8fa470194ec38b51cdc35fd7d0, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/metasploit-framework/sigma/msf_psexec_random_service.yml", sha256: 85dc94321c5a1b31c4c5e829d1dfb4fd4dbb276c72d972c5e44fefbd4da8e236, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

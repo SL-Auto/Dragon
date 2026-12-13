@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: metasploit-framework
+rule_name: msf_rdp_enable_and_account_add
+canonical_path: detections/metasploit-framework/yaral/msf_rdp_enable_and_account_add.yaral
+canonical_sha256: 18d8dc80c94d4d897707cf288e4401ac822392ea34c63884af0ca7408f0a57a9
+description: "Detects Remote Desktop being enabled (fDenyTSConnections set to 0) and a local account being created or added to a privileged group on the same host within 30 minutes, the post/windows/manage/enable_rdp pattern."
+severity: high
+procedure_ids: ["MSF-P10"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "REGISTRY_MODIFICATION (Sysmon Event ID 13) with value name and data; Security 4720 and 4732 with host."
+atomic_event_types: ["REGISTRY_MODIFICATION"]
+required_udm_fields: ["metadata.event_type", "metadata.product_event_type", "principal.hostname", "target.hostname", "target.registry.registry_value_data", "target.registry.registry_value_name", "target.user.userid"]
+correlation_window: "30m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Administrators enabling RDP during server setup."
+references: "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+translations:
+  spl: { path: "detections/metasploit-framework/spl/msf_rdp_enable_and_account_add.spl", sha256: bd32c8db76fe5caf716c48e64e8e6a1131456e5eb7449c9ec8960b9c7bb79fd0, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/metasploit-framework/kql/msf_rdp_enable_and_account_add.kql", sha256: 8f3d7fb64b633ef4f3325e5815541ce4bc1dc89a3ea3c1d08ef3712ca27ad36d, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/metasploit-framework/sql/msf_rdp_enable_and_account_add.sql", sha256: 8b2a7aceba9ae8cda2898851aa273431fc8c6389f32d5878e871556f3f3a8669, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/metasploit-framework/eql/msf_rdp_enable_and_account_add.eql", sha256: f31ceff8da54de31161a8bf471bec55a63affc1375522207ea0d0039c0be54bb, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/metasploit-framework/sigma/msf_rdp_enable_and_account_add.yml", sha256: d3a6beb67e25c5c29cec3ab636e27ddae7cb98bdf60674d3a7b846ae48b74bbd, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

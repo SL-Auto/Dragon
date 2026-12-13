@@ -194,11 +194,12 @@ tools:
     name: Metasploit Framework
     aliases: [Metasploit]
     category: exploitation-framework
-    status: discovered
-    source_code: { availability: public, repository: https://github.com/rapid7/metasploit-framework, analyzed_revision: unknown }
+    status: analyzed
+    source_code: { availability: public, repository: https://github.com/rapid7/metasploit-framework, analyzed_revision: fa68d9cca90702cb1ae86dbae72d53d0738f7a12 }
     first_seen: unknown
-    last_reviewed: 2026-08-15
-    evidence: [{ path: EMERGING_ATTACKER_TOOLING_2026-08-15.md }]
+    last_reviewed: 2026-11-21
+    evidence: [{ path: EMERGING_ATTACKER_TOOLING_2026-08-15.md }, { path: reports/metasploit-framework/source-analysis.md }, { path: coverage/metasploit-framework.yml }, { path: detections/metasploit-framework/ }, { path: reviews/metasploit-framework/detection-review.md }, { path: telemetry/metasploit-framework.md }, { path: public-rules/comparisons/metasploit-framework/ }]
+    notes: "Comprehensive for the victim-side scope of the pinned revision: payloads, Meterpreter interfaces, post modules, local exploits and remote and auxiliary target effects, grouped by effect class. Operator infrastructure and offline generators are excluded; native Meterpreter stage source lives in separate repositories (MSF-DR-01). Rules are experimental."
   - id: brickstorm
     name: BRICKSTORM
     aliases: []
@@ -271,3 +272,83 @@ tools:
     first_seen: 2026-09
     last_reviewed: 2026-11-21
     evidence: [{ path: research/emerging-attacker-tooling-2026-11-21.md }]
+  - id: kuboshell
+    name: KuboShell
+    aliases: [KuboShell Backdoor]
+    category: malware
+    status: blocked_source
+    source_code: { availability: unavailable, repository: null, analyzed_revision: unknown }
+    first_seen: 2026-07
+    last_reviewed: 2026-11-28
+    evidence: [{ path: research/emerging-attacker-tooling-2026-11-28.md }]
+    notes: "Victim-host Windows backdoor reported in observed Volant Manticore campaigns. Public reporting is detailed but does not provide a complete source/module inventory; no sample or offensive code was acquired."
+  - id: homa-framework
+    name: Homa Framework
+    aliases: [Homa]
+    category: malware
+    status: blocked_source
+    source_code: { availability: unavailable, repository: null, analyzed_revision: unknown }
+    first_seen: 2026-07
+    last_reviewed: 2026-11-28
+    evidence: [{ path: research/emerging-attacker-tooling-2026-11-28.md }]
+    notes: "Victim-side post-compromise framework deployed after KuboShell and described as a reimplementation of MuddyWater's MuddyC2Go client. Public reporting cannot support comprehensive source inventory or the full detection workflow."
+  - id: devicesync-rat
+    name: DeviceSync RAT
+    aliases: [VmBaseTool 5.17.6, DeviceSync Python RAT]
+    category: malware
+    status: blocked_source
+    source_code: { availability: unavailable, repository: null, analyzed_revision: unknown }
+    first_seen: 2026-11
+    last_reviewed: 2026-12-03
+    evidence: [{ path: research/emerging-attacker-tooling-2026-12-03.md }]
+    notes: "Windows Python RAT delivered through tampered Q-Dir and DesktopOK installers and updates. Microsoft independently observed persistence, command execution, discovery, relay functions, and deployment of a separate native plugin backdoor. Safe public evidence cannot provide a complete victim-side source/module inventory; no sample or code was acquired."
+  - id: neural-override
+    name: Neural Override
+    aliases: [Neural Override RAT, AI Commander Plus]
+    category: malware
+    status: blocked_source
+    source_code: { availability: unavailable, repository: null, analyzed_revision: unknown }
+    first_seen: 2026-07
+    last_reviewed: 2026-12-03
+    evidence: [{ path: research/emerging-attacker-tooling-2026-12-03.md }]
+    notes: "Windows Python RAT controlled through Telegram with a partly functional LLM-directed task loop. Unit 42 found functional persistence, ransomware, credential-database collection, Defender tampering and network abuse, but no confirmed victim campaign and no recovered SCADA module. Public evidence cannot support a complete source/module inventory; no sample or code was acquired."
+  - id: gskill-twake-backdoor
+    name: G.SKILL Twake backdoor
+    aliases: [gskill03 JavaScript backdoor]
+    category: malware
+    status: blocked_source
+    source_code: { availability: unavailable, repository: null, analyzed_revision: unknown }
+    first_seen: 2026-12
+    last_reviewed: 2026-12-06
+    evidence: [{ path: research/emerging-attacker-tooling-2026-12-06.md }]
+    notes: "Windows JavaScript backdoor delivered through altered G.SKILL website download links in a trojanized Twake Desktop application archive. Public reporting and ThreatFox metadata support remote JavaScript execution and follow-on download capability, but not a complete victim-side source/module inventory. G.SKILL had not confirmed the incident at review time; no installer, code, binary, archive, or sample was acquired."
+  - id: emperador-ransomware
+    name: Emperador ransomware
+    aliases: [Emperador]
+    category: ransomware
+    status: blocked_source
+    source_code: { availability: unavailable, repository: null, analyzed_revision: unknown }
+    first_seen: 2026-08
+    last_reviewed: 2026-12-13
+    evidence: [{ path: research/emerging-attacker-tooling-2026-12-13.md }]
+    notes: "Rust ransomware used by the Imperialis group in observed intrusions. Symantec documented encryption, recovery inhibition, security-control tampering, Run-key persistence, and network-share impact, but safe public evidence cannot provide a complete source/module inventory. No code, binary, archive, or sample was acquired."
+  - id: systemkiller
+    name: SystemKiller
+    aliases: [SystemKiller AV killer]
+    category: defense-evasion
+    status: blocked_source
+    source_code: { availability: unavailable, repository: null, analyzed_revision: unknown }
+    first_seen: 2026-11
+    last_reviewed: 2026-12-13
+    evidence: [{ path: research/emerging-attacker-tooling-2026-12-13.md }]
+    notes: "Previously undocumented Windows BYOVD tool observed in three Emperador incidents. It loads a Microsoft-signed driver to terminate processes and disable security services across at least 30 vendors. Public reporting indicates lineage from DefenderKiller but cannot support comprehensive analysis; no source, driver, binary, archive, or sample was acquired."
+  - id: ottercookie
+    name: OtterCookie
+    aliases: [WaterPlum stealer]
+    category: malware
+    status: blocked_source
+    source_code: { availability: unavailable, repository: null, analyzed_revision: unknown }
+    first_seen: unknown
+    last_reviewed: 2026-12-13
+    evidence: [{ path: research/emerging-attacker-tooling-2026-12-13.md }]
+    notes: "Victim-host stealer used in the North Korea-linked WaterPlum/Contagious Interview operation. Apiiro's direct backend investigation corroborated deployment control, host profiling and keylogging and supplied defensive indicators. Safe public evidence cannot provide a complete victim-side source/module inventory; no repository, code, package, binary, archive, or sample was acquired."

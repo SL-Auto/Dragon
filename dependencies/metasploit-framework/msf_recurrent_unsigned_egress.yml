@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: metasploit-framework
+rule_name: msf_recurrent_unsigned_egress
+canonical_path: detections/metasploit-framework/yaral/msf_recurrent_unsigned_egress.yaral
+canonical_sha256: 2f2f3540d91cdbb65fc7d6f326374ac34a51b251c15fbabfe39946d6a2fe02fd
+description: "Detects an unverified process making five or more outbound connections to one destination across four or more distinct minutes within 1 hour, the polling of reverse HTTP(S) and TCP transports."
+severity: medium
+procedure_ids: ["MSF-P01"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction, destination IP and port, host and stable process ID; optional signature verification status."
+atomic_event_types: ["NETWORK_CONNECTION"]
+required_udm_fields: ["metadata.event_timestamp.seconds", "metadata.event_type", "metadata.id", "network.direction", "principal.hostname", "principal.process.file.signature_info.verification_status", "principal.process.product_specific_process_id", "target.ip"]
+correlation_window: "1h"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Unsigned updaters and telemetry agents."
+references: "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+translations:
+  spl: { path: "detections/metasploit-framework/spl/msf_recurrent_unsigned_egress.spl", sha256: ab4524124b151858eb6dbdeac3bfaf4939b0cab3f6f406b11b3995b5ebfcfd53, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/metasploit-framework/kql/msf_recurrent_unsigned_egress.kql", sha256: dc8821b8409c325a0a28e21eaaae8412bdc65620e63614e0d84878f9b3baeacc, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/metasploit-framework/sql/msf_recurrent_unsigned_egress.sql", sha256: fa466fbc19c6313a3d6abad6a47fe92ea9bd50d991173b75b8cd8d1a5f7f72d1, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/metasploit-framework/eql/msf_recurrent_unsigned_egress.eql", sha256: 3d4caa0e37c2756ce6308c532a1185937a3bdca231dc411180f53cab36f773bc, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/metasploit-framework/sigma/msf_recurrent_unsigned_egress.yml", sha256: 77b6ce700014cb637b1bf3d652fdf523c51d31fa7348755ccd35be372779f80c, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

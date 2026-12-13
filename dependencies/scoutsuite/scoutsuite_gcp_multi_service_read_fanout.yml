@@ -8,7 +8,7 @@ severity: medium
 procedure_ids: ["SS-P03"]
 validation_status: "needs_validation"
 telemetry_prerequisites: "GCP Cloud Audit Logs Data Access with methodName in metadata.product_event_type, serviceName in target.application and principalEmail in principal.user.email_addresses."
-atomic_event_types: ["Aggregated", "aggregatedList", "get", "getIamPolicy", "Search"]
+atomic_event_types: ["Aggregated", "aggregatedList", "Get", "getIamPolicy", "Search"]
 required_udm_fields: ["metadata.product_event_type", "principal.user.email_addresses", "target.application"]
 correlation_window: "30m"
 uses_multi_event_correlation: true

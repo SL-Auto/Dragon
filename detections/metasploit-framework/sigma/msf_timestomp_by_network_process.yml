@@ -1,0 +1,22 @@
+title: "Detects a file creation-time change (Sysmon Event ID 2) made by an unverified process that has made outbound connections within 15 minutes, the timestomp effect from an implant."
+name: msf_timestomp_by_network_process
+status: experimental
+description: "Detects a file creation-time change (Sysmon Event ID 2) made by an unverified process that has made outbound connections within 15 minutes, the timestomp effect from an implant."
+source_yaral: "detections/metasploit-framework/yaral/msf_timestomp_by_network_process.yaral"
+translation_status: experimental_needs_backend_mapping_and_validation
+fidelity: partial
+schema_profile: schemas/sigma.yml
+assumptions_and_gaps: "Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend."
+references:
+  - "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+procedure_ids: "MSF-P07"
+log_source_prerequisites: "Sysmon Event ID 2 (FILE_CREATION_TIME / FILE_MODIFICATION) with process ID, plus Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction, destination IP and port, host and stable process ID; optional signature verification status."
+logsource:
+  category: generic
+detection:
+  selection_event_type:
+    event.code: ["2", "NETWORK_CONNECTION"]
+  condition: selection_event_type
+falsepositives:
+  - "Installers, archive extractors and file-sync tools."
+level: medium

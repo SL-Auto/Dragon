@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: metasploit-framework
+rule_name: msf_uac_bypass_shell_open_command
+canonical_path: detections/metasploit-framework/yaral/msf_uac_bypass_shell_open_command.yaral
+canonical_sha256: 78f91db92a5ce65ce257ad8baa63aab4713a880a5d3866cc00842def6a82dab8
+description: "Detects writes to per-user class shell-open-command keys (HKCU Software Classes ms-settings, mscfile, exefile, Folder or Launcher.SystemSettings shell open command) used by UAC-bypass local exploits."
+severity: high
+procedure_ids: ["MSF-P11"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "REGISTRY_MODIFICATION telemetry (Sysmon Event ID 12/13 or EDR) with key path, value and process."
+atomic_event_types: []
+required_udm_fields: ["metadata.event_type", "principal.hostname", "principal.process.file.full_path", "target.registry.registry_key"]
+correlation_window: "1h"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Software that registers per-user file associations under these classes (rare for ms-settings and mscfile)."
+references: "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+translations:
+  spl: { path: "detections/metasploit-framework/spl/msf_uac_bypass_shell_open_command.spl", sha256: 6d89a0552201ede7d53d2683340382d9e0c2a7aa07d09c184f8a7a9fd603c176, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/metasploit-framework/kql/msf_uac_bypass_shell_open_command.kql", sha256: 4a876e282113759233a125de79c6d4daa560083a88db71a347102a93c66f0c4a, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/metasploit-framework/sql/msf_uac_bypass_shell_open_command.sql", sha256: 5152a51ce2e9dcb821a6934c09f0ff0b6ff59d8fc1c6487550ce602841ff7bb3, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/metasploit-framework/eql/msf_uac_bypass_shell_open_command.eql", sha256: 448554f7eca79b3993958707bc4aa8dfbacfdeb249584103e13332a80fbfd359, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/metasploit-framework/sigma/msf_uac_bypass_shell_open_command.yml", sha256: 778e8e659f549da37acd2262de462ded4976961ae7ece387983fab767171a98e, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

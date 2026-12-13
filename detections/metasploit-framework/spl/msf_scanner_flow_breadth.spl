@@ -1,0 +1,17 @@
+# source_yaral: detections/metasploit-framework/yaral/msf_scanner_flow_breadth.yaral
+# translation_status: experimental_needs_backend_mapping_and_validation
+# fidelity: partial
+# rule_name: msf_scanner_flow_breadth
+# severity: medium
+# procedure_ids: MSF-P12,MSF-P13
+# description: Detects one internal source probing one hundred or more distinct hosts or ports within 5 minutes in flow telemetry, the effect of auxiliary scanners and exploit sweeps.
+# log_source_prerequisites: NDR, firewall or flow telemetry (NETWORK_CONNECTION or NETWORK_FLOW) with source and destination IP and port.
+# false_positives: Approved vulnerability scanners and monitoring.
+# references: reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md
+# assumptions_and_gaps: Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend.
+# schema_profile: schemas/splunk-cim.yml
+index=<configured_index>
+| where in(coalesce('metadata.product_event_type','metadata.event_type'), "NETWORK_CONNECTION", "NETWORK_FLOW")
+| eval canonical_rule="msf_scanner_flow_breadth"
+| stats count values('metadata.product_event_type') as observed_event_types by 'principal.hostname', 'principal.user.userid'
+| where count > 0

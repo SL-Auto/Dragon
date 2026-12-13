@@ -1,0 +1,22 @@
+title: "Detects one source producing authentication failures for ten or more accounts, or against five or more hosts, within 10 minutes, the effect of auxiliary login scanners."
+name: msf_auth_failure_fanout
+status: experimental
+description: "Detects one source producing authentication failures for ten or more accounts, or against five or more hosts, within 10 minutes, the effect of auxiliary login scanners."
+source_yaral: "detections/metasploit-framework/yaral/msf_auth_failure_fanout.yaral"
+translation_status: experimental_needs_backend_mapping_and_validation
+fidelity: partial
+schema_profile: schemas/sigma.yml
+assumptions_and_gaps: "Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend."
+references:
+  - "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+procedure_ids: "MSF-P13"
+log_source_prerequisites: "Windows Security 4625 and 4771, and normalized USER_LOGIN failures with source IP, account and target host."
+logsource:
+  category: generic
+detection:
+  selection_event_type:
+    event.code: ["4625", "4771", "USER_LOGIN"]
+  condition: selection_event_type
+falsepositives:
+  - "Misconfigured services and shared NAT sources."
+level: medium

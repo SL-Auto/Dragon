@@ -1,0 +1,29 @@
+schema_version: 1
+tool_id: metasploit-framework
+analyzed_revision: fa68d9cca90702cb1ae86dbae72d53d0738f7a12
+inventory_method: victim-side payloads, Meterpreter interfaces, post modules, local exploits and remote and auxiliary target effects inventoried by count and effect class; sparse source checkout without binaries
+inventory_complete: true
+inventory_evidence: [reports/metasploit-framework/source-analysis.md]
+excluded_paths:
+  - { path: "msfconsole msfd msfrpc msfrpcd msfdb msf-ws.ru msf-json-rpc.ru msfmcpd msfupdate", reason: operator console, handler, RPC and database infrastructure }
+  - { path: msfvenom, reason: offline payload generation }
+  - { path: "modules/encoders modules/nops modules/evasion", reason: offline generation (84 modules) }
+  - { path: modules/auxiliary/server, reason: rogue services on attacker infrastructure (54 modules) }
+  - { path: data, reason: prebuilt binaries never checked out under the sample-safety policy }
+  - { path: "metasploit-payloads and mettle repositories", reason: "native stage source in separate repositories; analyzed through framework interfaces (MSF-DR-01)" }
+procedures:
+  - { id: MSF-P01, name: stagers and transports, telemetry_status: assessed, detection_status: detected, detection_rules: [msf_recurrent_unsigned_egress, msf_linux_temp_binary_egress] }
+  - { id: MSF-P02, name: payload adapters and command payloads, telemetry_status: assessed, detection_status: detected, detection_rules: [msf_hidden_encoded_powershell, msf_exploited_parent_spawns_shell] }
+  - { id: MSF-P03, name: Meterpreter core execution and migration, telemetry_status: assessed, detection_status: detected, detection_rules: [msf_remote_thread_then_target_egress, msf_network_process_spawns_interpreter, msf_meterpreter_powershell_extension_classes] }
+  - { id: MSF-P04, name: Meterpreter privilege escalation, telemetry_status: assessed, detection_status: detected, detection_rules: [msf_getsystem_named_pipe_service, msf_getsystem_pipe_echo_process, msf_lsass_memory_access] }
+  - { id: MSF-P05, name: credential extensions, telemetry_status: assessed, detection_status: detected, detection_rules: [msf_lsass_memory_access, msf_meterpreter_powershell_extension_classes] }
+  - { id: MSF-P06, name: collection extensions, telemetry_status: assessed, detection_status: detected, detection_rules: [msf_network_process_spawns_interpreter], notes: "screen, keystroke and media capture need vendor EDR events; file collection surfaces through session transports" }
+  - { id: MSF-P07, name: anti-forensics, telemetry_status: assessed, detection_status: detected, detection_rules: [msf_event_log_clear_burst, msf_timestomp_by_network_process] }
+  - { id: MSF-P08, name: pivoting, telemetry_status: assessed, detection_status: detected, detection_rules: [msf_session_pivot_internal_fanout] }
+  - { id: MSF-P09, name: post gather modules, telemetry_status: assessed, detection_status: detected, detection_rules: [msf_lsass_memory_access, msf_network_process_spawns_interpreter, msf_meterpreter_powershell_extension_classes], notes: "API-only modules have limited host evidence (MSF-DR-03)" }
+  - { id: MSF-P10, name: post manage modules, telemetry_status: assessed, detection_status: detected, detection_rules: [msf_run_key_script_persistence, msf_rdp_enable_and_account_add] }
+  - { id: MSF-P11, name: local exploits, telemetry_status: assessed, detection_status: detected, detection_rules: [msf_uac_bypass_shell_open_command, msf_run_key_script_persistence] }
+  - { id: MSF-P12, name: remote and client-side exploits, telemetry_status: assessed, detection_status: detected, detection_rules: [msf_exploited_parent_spawns_shell, msf_psexec_random_service, msf_scanner_flow_breadth] }
+  - { id: MSF-P13, name: auxiliary scanners admin gather dos and fuzzers, telemetry_status: assessed, detection_status: detected, detection_rules: [msf_scanner_flow_breadth, msf_auth_failure_fanout] }
+  - { id: MSF-P14, name: auxiliary spoof modules, telemetry_status: assessed, detection_status: detected, detection_rules: [msf_name_resolution_poisoning] }
+completion: { total_procedures: 14, detected: 14, not_observable: 0, blocked_source: 0, unassessed: 0, comprehensive_for_revision: true }

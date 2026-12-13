@@ -1,0 +1,21 @@
+schema_version: 1
+generated_from: [registry/tools.yml, manifests/*.yml, dependencies/**/*.yml]
+items:
+  []
+parked:
+  - { tool_id: brickstorm, name: "BRICKSTORM", lifecycle_status: blocked_source }
+  - { tool_id: darkcore-rat, name: "DarkCore RAT", lifecycle_status: blocked_source }
+  - { tool_id: devicesync-rat, name: "DeviceSync RAT", lifecycle_status: blocked_source }
+  - { tool_id: emperador-ransomware, name: "Emperador ransomware", lifecycle_status: blocked_source }
+  - { tool_id: gskill-twake-backdoor, name: "G.SKILL Twake backdoor", lifecycle_status: blocked_source }
+  - { tool_id: homa-framework, name: "Homa Framework", lifecycle_status: blocked_source }
+  - { tool_id: hookedge, name: "HOOKEDGE", lifecycle_status: blocked_source }
+  - { tool_id: kuboshell, name: "KuboShell", lifecycle_status: blocked_source }
+  - { tool_id: lindnor, name: "Lindnor", lifecycle_status: blocked_source }
+  - { tool_id: mayabot, name: "MayaBot", lifecycle_status: blocked_source }
+  - { tool_id: neural-override, name: "Neural Override", lifecycle_status: blocked_source }
+  - { tool_id: ottercookie, name: "OtterCookie", lifecycle_status: blocked_source }
+  - { tool_id: revstealer, name: "REVSTEALER", lifecycle_status: blocked_source }
+  - { tool_id: spawnchimera, name: "SPAWNCHIMERA", lifecycle_status: blocked_source }
+  - { tool_id: systemkiller, name: "SystemKiller", lifecycle_status: blocked_source }
+  - { tool_id: unc6671-browser-implant, name: "UNC6671 Browser Implant", lifecycle_status: blocked_source }

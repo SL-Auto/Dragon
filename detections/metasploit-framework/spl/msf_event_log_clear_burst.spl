@@ -1,0 +1,17 @@
+# source_yaral: detections/metasploit-framework/yaral/msf_event_log_clear_burst.yaral
+# translation_status: experimental_needs_backend_mapping_and_validation
+# fidelity: partial
+# rule_name: msf_event_log_clear_burst
+# severity: high
+# procedure_ids: MSF-P07
+# description: Detects two or more event-log clear events (Security 1102, System 104) on one host within 2 minutes, the Meterpreter clearev pattern that clears Application, System and Security logs together.
+# log_source_prerequisites: Windows Security 1102 and System 104 with host and subject.
+# false_positives: Scripted log maintenance during system rebuilds.
+# references: reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md
+# assumptions_and_gaps: Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend.
+# schema_profile: schemas/splunk-cim.yml
+index=<configured_index>
+| where in(coalesce('metadata.product_event_type','metadata.event_type'), "104", "1102")
+| eval canonical_rule="msf_event_log_clear_burst"
+| stats count values('metadata.product_event_type') as observed_event_types by 'principal.hostname', 'principal.user.userid'
+| where count > 0

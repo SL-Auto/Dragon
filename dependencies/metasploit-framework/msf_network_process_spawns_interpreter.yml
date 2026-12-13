@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: metasploit-framework
+rule_name: msf_network_process_spawns_interpreter
+canonical_path: detections/metasploit-framework/yaral/msf_network_process_spawns_interpreter.yaral
+canonical_sha256: 1aa0323558bb37bf0e8574e94e5248857b8b1d072a26d667973ad4a83bf95871
+description: "Detects an unverified process with outbound connections in the previous 15 minutes spawning a command interpreter, the Meterpreter shell and execute channel effect."
+severity: medium
+procedure_ids: ["MSF-P03", "MSF-P09"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction, destination IP and port, host and stable process ID; optional signature verification status. PROCESS_LAUNCH telemetry (Sysmon Event ID 1, Security 4688 with command line, auditd EXECVE or EDR) with parent and child image paths and command lines."
+atomic_event_types: ["NETWORK_CONNECTION", "PROCESS_LAUNCH"]
+required_udm_fields: ["metadata.event_timestamp.seconds", "metadata.event_type", "network.direction", "principal.hostname", "principal.process.file.signature_info.verification_status", "principal.process.product_specific_process_id", "target.process.command_line", "target.process.file.full_path"]
+correlation_window: "15m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Unsigned installers and developer tools."
+references: "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+translations:
+  spl: { path: "detections/metasploit-framework/spl/msf_network_process_spawns_interpreter.spl", sha256: 2bd87f44d1572bfbb3d57971756918079171b9691c8982552d1237314741b547, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/metasploit-framework/kql/msf_network_process_spawns_interpreter.kql", sha256: fc202a27c5a9603a9be31e18fd080e5746de4157934a9ff7ebb22b4a768bb2c2, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/metasploit-framework/sql/msf_network_process_spawns_interpreter.sql", sha256: d7baf2c81c10623eaaadaa3e6eb8d84cedeb75243a9065747a59dec0f74f570b, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/metasploit-framework/eql/msf_network_process_spawns_interpreter.eql", sha256: 1600b893024f87985d92435a9904510c1dd0302c06af93a554a7178c690ada69, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/metasploit-framework/sigma/msf_network_process_spawns_interpreter.yml", sha256: 4a0a61e162310009c76d07552cab6d060ed044cacb36ab3e4d037cf7cce3cf35, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

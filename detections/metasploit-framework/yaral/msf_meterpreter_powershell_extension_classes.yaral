@@ -1,0 +1,27 @@
+rule msf_meterpreter_powershell_extension_classes {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects PowerShell script blocks referencing the Meterpreter PowerShell extension classes (MSF.Powershell, MSF.Powershell.Meterpreter and its Kiwi and Transport namespaces), logged when the extension runs PowerShell inside a session."
+    date = "2026-11-21"
+    status = "experimental"
+    severity = "HIGH"
+    severity_rationale = "The class names are compiled into the extension and appear only when it is loaded."
+    procedure_ids = "MSF-P03,MSF-P05,MSF-P09"
+    log_source_prerequisites = "PowerShell script-block logging (Event 4104) normalized with ScriptBlockText in additional.fields['ScriptBlockText'] and host."
+    false_positives = "Security research and authorized testing."
+    references = "reports/metasploit-framework/source-analysis.md#procedure-analysis; public-rules/comparisons/metasploit-framework/msf_hidden_encoded_powershell.md; reviews/metasploit-framework/detection-review.md#msf-dr-09"
+    validation_status = "needs_validation"
+    validation_method = "Replay sanitized 4104 records containing the class names."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/metasploit-framework/detection-review.md"
+  events:
+    $e.metadata.product_event_type = "4104"
+    re.regex($e.additional.fields["ScriptBlockText"], `MSF\.Powershell(\.Meterpreter)?`)
+    $e.principal.hostname = $host
+  match:
+    $host over 1h
+  outcome:
+    $users = array_distinct($e.principal.user.userid)
+  condition:
+    $e
+}

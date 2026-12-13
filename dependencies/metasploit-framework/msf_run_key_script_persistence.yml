@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: metasploit-framework
+rule_name: msf_run_key_script_persistence
+canonical_path: detections/metasploit-framework/yaral/msf_run_key_script_persistence.yaral
+canonical_sha256: 37b5d5569a455833e81bce3815fdc7d6f16eb33433c168488c7084d4b01e30ba
+description: "Detects a Run or RunOnce registry value whose data launches a script (.vbs, .js, .ps1, .bat) from a Temp or AppData path, the pattern of Metasploit persistence modules."
+severity: medium
+procedure_ids: ["MSF-P10", "MSF-P11"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "REGISTRY_MODIFICATION telemetry (Sysmon Event ID 13) with key, value data and process."
+atomic_event_types: ["REGISTRY_MODIFICATION"]
+required_udm_fields: ["metadata.event_type", "principal.hostname", "target.registry.registry_key", "target.registry.registry_value_data"]
+correlation_window: "1h"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Login scripts and helper scripts installed by software."
+references: "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+translations:
+  spl: { path: "detections/metasploit-framework/spl/msf_run_key_script_persistence.spl", sha256: 5ac71d9e0a404341f3aa7d03382c1ed4869b984762b269a95d1cb2f64d92ea7f, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/metasploit-framework/kql/msf_run_key_script_persistence.kql", sha256: 901cca93bc30f78cc7b4523a6c2ef416f76c319fc0e0d92e7755d60643824003, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/metasploit-framework/sql/msf_run_key_script_persistence.sql", sha256: 002b5ce8ff90a81f992b44f8970aba7bf5a5b3fab931da6797faf58f4b2e7616, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/metasploit-framework/eql/msf_run_key_script_persistence.eql", sha256: 9e07f5b70adc881d64294c882fee9c7e0f8743820cd78f7b3385cdbbdab4eeef, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/metasploit-framework/sigma/msf_run_key_script_persistence.yml", sha256: 676441ac5ac030a31edd106a68b30f50cc5b0a0681f6d2754c58db47be276363, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

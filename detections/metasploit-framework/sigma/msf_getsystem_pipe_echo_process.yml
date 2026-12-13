@@ -1,0 +1,22 @@
+title: "Detects cmd or PowerShell launched with an echo whose output is redirected into a local named pipe, the process the getsystem service runs; it catches the technique when service-installation logging is missing."
+name: msf_getsystem_pipe_echo_process
+status: experimental
+description: "Detects cmd or PowerShell launched with an echo whose output is redirected into a local named pipe, the process the getsystem service runs; it catches the technique when service-installation logging is missing."
+source_yaral: "detections/metasploit-framework/yaral/msf_getsystem_pipe_echo_process.yaral"
+translation_status: experimental_needs_backend_mapping_and_validation
+fidelity: partial
+schema_profile: schemas/sigma.yml
+assumptions_and_gaps: "Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend."
+references:
+  - "reports/metasploit-framework/source-analysis.md#procedure-analysis; public-rules/comparisons/metasploit-framework/msf_getsystem_named_pipe_service.md; reviews/metasploit-framework/detection-review.md#msf-dr-08"
+procedure_ids: "MSF-P04"
+log_source_prerequisites: "PROCESS_LAUNCH telemetry (Sysmon Event ID 1, Security 4688 with command line) with image and command line."
+logsource:
+  category: generic
+detection:
+  selection_event_type:
+    event.code: ["PROCESS_LAUNCH"]
+  condition: selection_event_type
+falsepositives:
+  - "None expected."
+level: high

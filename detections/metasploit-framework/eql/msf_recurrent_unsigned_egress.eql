@@ -1,0 +1,14 @@
+// source_yaral: detections/metasploit-framework/yaral/msf_recurrent_unsigned_egress.yaral
+// translation_status: experimental_needs_backend_mapping_and_validation
+// fidelity: partial
+// rule_name: msf_recurrent_unsigned_egress
+// severity: medium
+// procedure_ids: MSF-P01
+// description: Detects an unverified process making five or more outbound connections to one destination across four or more distinct minutes within 1 hour, the polling of reverse HTTP(S) and TCP transports.
+// log_source_prerequisites: Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction, destination IP and port, host and stable process ID; optional signature verification status.
+// false_positives: Unsigned updaters and telemetry agents.
+// references: reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md
+// assumptions_and_gaps: Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend.
+// schema_profile: schemas/elastic-ecs.yml
+// ECS assumption: event.code carries product IDs and event.action carries normalized event types.
+any where event.code in ("NETWORK_CONNECTION") or event.action in ("NETWORK_CONNECTION")

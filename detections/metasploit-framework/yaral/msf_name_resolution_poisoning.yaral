@@ -1,0 +1,29 @@
+rule msf_name_resolution_poisoning {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects one internal host sending LLMNR (5355) or NBNS (137) responses for five or more distinct names to three or more hosts within 10 minutes, the effect of auxiliary spoof modules."
+    date = "2026-11-21"
+    status = "experimental"
+    severity = "MEDIUM"
+    severity_rationale = "Answering many multicast name queries from a single workstation indicates poisoning; some name services overlap."
+    procedure_ids = "MSF-P14"
+    log_source_prerequisites = "NDR or Zeek telemetry for LLMNR and NBNS responses normalized with responder in principal.ip, queried name in network.dns.questions.name and requester in target.ip."
+    false_positives = "Legitimate NBNS servers and misconfigured name services."
+    references = "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay sanitized LLMNR response fixtures."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/metasploit-framework/detection-review.md"
+  events:
+    $e.metadata.event_type = "NETWORK_DNS"
+    ($e.principal.port = 5355 or $e.principal.port = 137)
+    $e.network.dns.response = true
+    $e.principal.ip = $responder
+  match:
+    $responder over 10m
+  outcome:
+    $names = count_distinct($e.network.dns.questions.name)
+    $victims = count_distinct($e.target.ip)
+  condition:
+    $e and $names >= 5 and $victims >= 3
+}

@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: metasploit-framework
+rule_name: msf_getsystem_pipe_echo_process
+canonical_path: detections/metasploit-framework/yaral/msf_getsystem_pipe_echo_process.yaral
+canonical_sha256: 453076e86b1c8ababb6b7f9378a3ebcc13602f50e932ccb5e8e5d65a51cd7615
+description: "Detects cmd or PowerShell launched with an echo whose output is redirected into a local named pipe, the process the getsystem service runs; it catches the technique when service-installation logging is missing."
+severity: high
+procedure_ids: ["MSF-P04"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "PROCESS_LAUNCH telemetry (Sysmon Event ID 1, Security 4688 with command line) with image and command line."
+atomic_event_types: ["PROCESS_LAUNCH"]
+required_udm_fields: ["metadata.event_type", "principal.hostname", "principal.process.file.full_path", "target.process.command_line", "target.process.file.full_path"]
+correlation_window: "1h"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "None expected."
+references: "reports/metasploit-framework/source-analysis.md#procedure-analysis; public-rules/comparisons/metasploit-framework/msf_getsystem_named_pipe_service.md; reviews/metasploit-framework/detection-review.md#msf-dr-08"
+translations:
+  spl: { path: "detections/metasploit-framework/spl/msf_getsystem_pipe_echo_process.spl", sha256: 1719de058341490d9917f4413bd4f1014c25e4cd75a1b179ad597fd62375e472, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/metasploit-framework/kql/msf_getsystem_pipe_echo_process.kql", sha256: 613b69ef3ffbd1f51e4c93c925f1da63be50cb49711ce94457d423c7fe212ac0, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/metasploit-framework/sql/msf_getsystem_pipe_echo_process.sql", sha256: 535221785684c06c57f6da5fdf921fbd711bfe983efc8b363da9f2c11bca3a8f, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/metasploit-framework/eql/msf_getsystem_pipe_echo_process.eql", sha256: 714715dd16d458632da633105534d4fa4a69bb4b34e6706260217336372c66e1, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/metasploit-framework/sigma/msf_getsystem_pipe_echo_process.yml", sha256: 6f2c35ce3bf84162fa04531e32b258cceb71720c1483ed84c3c9adf9473f3fcd, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

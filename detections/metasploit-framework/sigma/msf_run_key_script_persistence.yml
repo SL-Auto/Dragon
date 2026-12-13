@@ -1,0 +1,22 @@
+title: "Detects a Run or RunOnce registry value whose data launches a script (.vbs, .js, .ps1, .bat) from a Temp or AppData path, the pattern of Metasploit persistence modules."
+name: msf_run_key_script_persistence
+status: experimental
+description: "Detects a Run or RunOnce registry value whose data launches a script (.vbs, .js, .ps1, .bat) from a Temp or AppData path, the pattern of Metasploit persistence modules."
+source_yaral: "detections/metasploit-framework/yaral/msf_run_key_script_persistence.yaral"
+translation_status: experimental_needs_backend_mapping_and_validation
+fidelity: partial
+schema_profile: schemas/sigma.yml
+assumptions_and_gaps: "Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend."
+references:
+  - "reports/metasploit-framework/source-analysis.md#procedure-analysis; reviews/metasploit-framework/detection-review.md"
+procedure_ids: "MSF-P10,MSF-P11"
+log_source_prerequisites: "REGISTRY_MODIFICATION telemetry (Sysmon Event ID 13) with key, value data and process."
+logsource:
+  category: generic
+detection:
+  selection_event_type:
+    event.code: ["REGISTRY_MODIFICATION"]
+  condition: selection_event_type
+falsepositives:
+  - "Login scripts and helper scripts installed by software."
+level: medium
