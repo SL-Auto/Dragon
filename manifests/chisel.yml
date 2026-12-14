@@ -10,31 +10,33 @@ context_entry_points:
   report: reports/chisel/source-analysis.md
   telemetry: telemetry/chisel.md
 counts:
-  procedures: 10
-  canonical_rules: 5
-  spl_translations: 5
-  kql_translations: 5
-  sql_translations: 5
-  eql_translations: 5
-  sigma_translations: 5
+  procedures: 12
+  canonical_rules: 7
+  spl_translations: 7
+  kql_translations: 7
+  sql_translations: 7
+  eql_translations: 7
+  sigma_translations: 7
 completion_states:
   source_analysis: complete
   canonical_detection: complete
   telemetry_reconciliation: complete_for_experimental_rules
   secondary_translation: draft_complete
-  rule_validation_labels: "5 needs_validation"
+  rule_validation_labels: "7 needs_validation"
 artifact_hashes:
   registry: 9ce7a788ac1736393a814a16374a8604b0a7452c65931661fe77b40fa0ef20f0
-  coverage: e5084e5634d917b4bbaff66514f8267d2ea00099816d395df2a26453338804e8
-  report: 95d5a1deb31c5b67bdfc56a6f0b2e638b7ee76c63b2e8bf05b0c67729a20a16a
-  telemetry: ca96572ae2948558365fbb526ae2a1fbc2d403361da3ff0dce7d875fa22b213b
-  detection_review: 53db8f13be58691d4078a24f5113b4e9bc164dd2d3d0f65f7e9bc177ba64d690
-  translation_review: 4255b7d689d3cba548bfdd0e67fa611b1ba16e235f9988be4ef66034418f3332
+  coverage: 8681ef69a9e8048ca99b0b387a6aa168cbb8a2d1d95b6ac0889737d0ff92a9ff
+  report: ac0175c6cee31cc456fb49a7c6e48a3250c24490d6a91322119a3a1d5ca2a854
+  telemetry: b01f83da47b9de5c04973223b731105229cff53d200c7db85432912cf18324bf
+  detection_review: 453ca96d9362615f4633f17144a8742b6e0c8cc85476288ff5497301403fbc46
+  translation_review: 99517b38627dec54018999c21768445a28a6f33a28cd0c009cde518239c5abe6
 rules:
   - { name: chisel_listener_with_tunnel_egress, severity: high, procedures: "CH-P02,CH-P04,CH-P08", dependency: dependencies/chisel/chisel_listener_with_tunnel_egress.yml, canonical_sha256: f1b10d5e64891c1631a4efa168a7f6eea85af368aae988fe61b8a0bc0e551810 }
   - { name: chisel_proxy_destination_fanout, severity: high, procedures: "CH-P05,CH-P07", dependency: dependencies/chisel/chisel_proxy_destination_fanout.yml, canonical_sha256: 90d6b84ac1a5892ef54fc864fad915163065f870306c2ae14da5d1edf28bfe30 }
   - { name: chisel_recurrent_encrypted_process_egress, severity: medium, procedures: "CH-P01,CH-P10", dependency: dependencies/chisel/chisel_recurrent_encrypted_process_egress.yml, canonical_sha256: 1abcc69f313196efbd69096ebe0e2bafaf92ef7a330207e212ee044af1802dea }
   - { name: chisel_stdio_network_bridge, severity: medium, procedures: "CH-P06", dependency: dependencies/chisel/chisel_stdio_network_bridge.yml, canonical_sha256: 96c4cea2b69a31c5c94a7c5d61dba6ba2fe270d2f75f1e96ddc073c05fcf97f0 }
   - { name: chisel_udp_bind_with_tunnel_egress, severity: high, procedures: "CH-P03,CH-P04", dependency: dependencies/chisel/chisel_udp_bind_with_tunnel_egress.yml, canonical_sha256: f9d8e509e62582b27e063da49633ea80bfa4430f460949e672d0e12c8be5736c }
+  - { name: chisel_udp_exit_destination_fanout, severity: medium, procedures: "CH-P11", dependency: dependencies/chisel/chisel_udp_exit_destination_fanout.yml, canonical_sha256: 09c032c62ae0374e6ffa6c50a45a7a9ee360dd7e4c55b67c61e0159e1b6d58c6 }
+  - { name: chisel_udpsocks_shared_port_listener, severity: medium, procedures: "CH-P11", dependency: dependencies/chisel/chisel_udpsocks_shared_port_listener.yml, canonical_sha256: 8873559d7a63f9c9c5ee0bd308765c8522e281b97312cd119fbe65fe8d9a52e3 }
 unresolved:
   source_blockers: 0

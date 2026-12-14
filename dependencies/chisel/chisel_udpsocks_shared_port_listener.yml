@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: chisel
+rule_name: chisel_udpsocks_shared_port_listener
+canonical_path: detections/chisel/yaral/chisel_udpsocks_shared_port_listener.yaral
+canonical_sha256: 8873559d7a63f9c9c5ee0bd308765c8522e281b97312cd119fbe65fe8d9a52e3
+description: "Detects one process owning a TCP listener and a UDP socket on the same local port together with outbound tunnel-like connectivity, the listener-side shape of a SOCKS5 UDP ASSOCIATE relay carried over an encrypted tunnel"
+severity: medium
+procedure_ids: ["CH-P11"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "EDR TCP listen, UDP bind and outbound connection telemetry with stable process entity and local port"
+atomic_event_types: ["NETWORK_CONNECTION", "NETWORK_LISTEN", "UDP_BIND"]
+required_udm_fields: ["metadata.event_type", "metadata.product_event_type", "network.direction", "principal.hostname", "principal.port", "principal.process.product_specific_process_id"]
+correlation_window: "15m"
+uses_multi_event_correlation: true
+uses_aggregation: false
+uses_absence_logic: false
+false_positives: "DNS resolvers and forwarders, mDNS or media services, VPN and approved SOCKS or UDP proxy software"
+references: "reports/chisel/source-analysis.md"
+translations:
+  spl: { path: "detections/chisel/spl/chisel_udpsocks_shared_port_listener.spl", sha256: 927886a5f5a0ae76853aa5b4986865cbd900b00f0a6cee5f6d3a7c7d218ea75f, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/chisel/kql/chisel_udpsocks_shared_port_listener.kql", sha256: 51aa735d428c98f3e749039fddbe324af48304de1518c5ffdb48591cf92af38c, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/chisel/sql/chisel_udpsocks_shared_port_listener.sql", sha256: cf62505fc4bae8e96cd1c660f2c8d7d1cd2f6e687673e37d851e8a8710fc266a, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/chisel/eql/chisel_udpsocks_shared_port_listener.eql", sha256: d7ab36059e11e3875d10cc13097f66428bf6df619f6c52c10cd50a1dcee1cca9, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/chisel/sigma/chisel_udpsocks_shared_port_listener.yml", sha256: 01118b27e98db479a5e7455552307432f45e14a175760aeb14c8db371182496d, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

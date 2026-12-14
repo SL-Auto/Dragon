@@ -170,3 +170,10 @@ rule sliver_low_and_slow_udp_beacon {
 ```
 
 - Re-comparison outcome: the current canonical rule set closes the branch the proposal targeted, within declared telemetry. Remaining limits are the accepted gaps in `reviews/sliver/detection-review.md`.
+
+## Refresh 2026-12-14 (public-rule revision change)
+
+- Re-pinned candidates: elastic-security `12d3035`, splunk-security-content `d4fb497` (previously `9d792a8` / `2150948`). Upstream path checked: rules/ml/command_and_control_ml_dns_tunneling.toml.
+- Observed upstream delta: ML job anomaly_threshold raised 50 to 75 (updated 2026/11/27); no query or field change.
+- Decision (re-decided this run): **reject** any canonical change. Reason: the ML anomaly job depends on Elastic ML scoring that our canonical DNS-plus-process-context rule does not use; a threshold change alters public false-positive rate only, not an observable branch. Insufficient evidence for a safe analogue, so no change.
+- Canonical YARA-L unchanged; the proposal above and its decision stand; no translation, telemetry or dependency regeneration needed.

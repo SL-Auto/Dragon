@@ -48,6 +48,17 @@ The five canonical rules cover every externally observable procedure without rel
 - Gap or failure mode: PID reuse can create false cross-process joins.
 - Resolution: `accepted_gap`; prerequisite requires provider process entity identity; current UDM uses PID only as a portable hypothesis pending mapping.
 
+### CH-DR-07 — 2026-12-14 delta review of CH-P11 rules (`chisel_udpsocks_shared_port_listener`, `chisel_udp_exit_destination_fanout`)
+
+- Finding A, `high`: the existing `chisel_proxy_destination_fanout` requires a `NETWORK_LISTEN` event inside the same 15m window as the fanout. A long-running exit process binds once at startup, so the join silently fails for long-lived relays, including the new UDP exit branch (and the TCP one). Resolution: new `chisel_udp_exit_destination_fanout` does not require a listener event. The TCP-side window limitation is `accepted_gap` because YARA-L cannot join to a stale bind event without a reference list; compensating signals are `chisel_recurrent_encrypted_process_egress` and `chisel_listener_with_tunnel_egress`.
+- Finding B, `high`: entry and exit are normally different hosts, so a single rule joining shared-port listen with destination fanout would never fire in forward mode. Resolution: two rules, one per side, each self-contained.
+- Finding C, `medium`: `chisel_udp_bind_with_tunnel_egress` fires on any UDP bind plus any outbound connection and does not distinguish the SOCKS UDP shape; same-port TCP and UDP ownership (new rule A) raises specificity. DNS servers share the shape (documented false positive).
+- Finding D, `medium`: thresholds (8 UDP events, 6 distinct destinations, 10m) are environmental and low-and-slow relays fall below them (`accepted_gap`; compensating signals are tunnel egress recurrence and NDR).
+- Finding E, `medium`: sensors that log only `connect()` miss unconnected UDP sends, so the exit branch can be `not_observable` on those providers (`accepted_gap`, compensate with flow logs and firewall/NDR).
+- Finding F, `low`: PID joins are subject to reuse (see CH-DR-06).
+- CH-P12 (peer-return restriction) adds no observable; mapped to existing UDP rule, no change.
+- Re-review of the two new rules after the changes above: no further blocker; severity MEDIUM retained because both signals have broad benign overlap. No exclusions were added.
+
 ## Required follow-up
 
 - Validate exact `NETWORK_LISTEN`, `UDP_BIND`, `UDP_RECEIVE`, and `PROCESS_STDIO_REDIRECT` mappings per provider.

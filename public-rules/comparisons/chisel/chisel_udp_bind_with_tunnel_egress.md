@@ -89,3 +89,10 @@ This proposal adds procedure-specific causal context while retaining behavior-fi
 
 - Candidate re-pinned from elastic-security `7e91c15` to `9d792a8`. The decision trail above is unchanged.
 - `rules/linux/command_and_control_linux_tunneling_and_port_forwarding.toml` changed only in `updated_date` and classification tags (a `Threat: Protocol Tunneling` tag was added); the query is identical and the conclusions are unaffected.
+
+## Refresh 2026-12-14 (public-rule revision change)
+
+- Re-pinned candidates: elastic-security `12d3035`, splunk-security-content `d4fb497` (previously `9d792a8` / `2150948`). Upstream path checked: rules/linux/command_and_control_linux_tunneling_and_port_forwarding.toml.
+- Observed upstream delta: `socat` match widened to include the process name `socat2` (updated 2026/12/08).
+- Decision (re-decided this run): **reject** any canonical change. Reason: the added name is a mutable-name variant of a relay utility our Chisel/Ligolo-ng procedure branches do not key on; our rule detects behavior (listener plus tunnel egress), so a name list gains no branch. The change does not alter any procedure-branch conclusion.
+- Canonical YARA-L unchanged; the proposal above and its decision stand; no translation, telemetry or dependency regeneration needed.

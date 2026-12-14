@@ -20,3 +20,5 @@ Generated context view. Use the coverage ledger and cited report as authoritativ
 | CH-P08 | server listener and HTTP camouflage | assessed | detected | chisel_listener_with_tunnel_egress |
 | CH-P09 | authentication and authorization state | assessed | not_observable |  |
 | CH-P10 | keepalive reconnect and teardown | assessed | detected | chisel_recurrent_encrypted_process_egress |
+| CH-P11 | SOCKS5 UDP ASSOCIATE relay via udpsocks remote | assessed | detected | chisel_udpsocks_shared_port_listener, chisel_udp_exit_destination_fanout |
+| CH-P12 | observed-peer UDP return admission and expiry | assessed | detected | chisel_udp_bind_with_tunnel_egress |

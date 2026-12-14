@@ -104,3 +104,10 @@ The proposal uses concrete telemetry semantics but does not prove tool identity.
 | Screen-capture activity joined to same-process egress | covered (vendor capture event plus same-PID egress) | `collection_potential_video_recording_or_screenshot_activity.toml`: Linux screenshot/recording utilities from an uncommon parent | capture event plus egress - moderate | Linux utility execution - weak | different_scope |
 
 - Re-comparison outcome: canonical logic is unchanged; the comparison conclusions above stand against the re-pinned candidate.
+
+## Refresh 2026-12-14 (public-rule revision change)
+
+- Re-pinned candidates: elastic-security `12d3035`, splunk-security-content `d4fb497` (previously `9d792a8` / `2150948`). Upstream path checked: rules/linux/collection_potential_video_recording_or_screenshot_activity.toml.
+- Observed upstream delta: process-name list gained `xwd`; description and tags edited (updated 2026/12/02); structure otherwise identical.
+- Decision (re-decided this run): **reject** any canonical change. Reason: `xwd` is an external X11 utility; the Sliver capture branch is implant-internal and joined to egress by our rule without a tool-name list, so adding an external-utility name does not close or open a branch. Conclusions unchanged.
+- Canonical YARA-L unchanged; the proposal above and its decision stand; no translation, telemetry or dependency regeneration needed.

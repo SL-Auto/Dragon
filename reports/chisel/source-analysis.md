@@ -41,6 +41,24 @@ All deployed Go packages were inventoried: `client`, `server`, `share/settings`,
 - [Keepalive and proxy binding](https://github.com/jpillora/chisel/blob/6d283495b5e3eff76841038d679fcc53a57ba7dd/share/tunnel/tunnel.go#L74-L233)
 - [Server authentication, key and transport configuration](https://github.com/jpillora/chisel/blob/6d283495b5e3eff76841038d679fcc53a57ba7dd/server/server.go#L24-L120)
 
+## Revision delta 2026-12-14: `6d283495b5e3eff76841038d679fcc53a57ba7dd` to `5ee6c74d60d96a75afb18bc866eb19327170aeed`
+
+Static analysis only. A blobless bare clone was read in a scratch directory, never built or run; no binaries were retained. Upstream moved 9 commits (35 files; latest 2026-10-12, labelled 1.13.0 prerelease notes). Observed source facts and inference are separated.
+
+Observed source facts:
+
+- New remote token `udpsocks` (shared TCP and UDP port, one local interface, no stdio) enabling SOCKS5 UDP ASSOCIATE ([remote.go](https://github.com/jpillora/chisel/blob/5ee6c74d60d96a75afb18bc866eb19327170aeed/share/settings/remote.go)).
+- The side that receives the SSH channel runs a SOCKS UDP handler that opens one unconnected UDP socket per address family on an ephemeral port, resolves hostnames through the system resolver, and sends datagrams to arbitrary destinations, with a flow cap and idle expiry ([socks_udp.go](https://github.com/jpillora/chisel/blob/5ee6c74d60d96a75afb18bc866eb19327170aeed/share/tunnel/socks_udp.go)).
+- Reverse and forward UDP listeners now only return datagrams to peers that actually sent to the bound socket, with expiry and a peer cap; previous behaviour resolved a client-supplied source ([tunnel_in_proxy_udp.go](https://github.com/jpillora/chisel/blob/5ee6c74d60d96a75afb18bc866eb19327170aeed/share/tunnel/tunnel_in_proxy_udp.go)).
+- CLI flag handling migrated to a struct-tag option library; flag names and defaults are unchanged in intent but command-line shape differs ([main.go](https://github.com/jpillora/chisel/blob/5ee6c74d60d96a75afb18bc866eb19327170aeed/main.go)).
+
+Inference (medium confidence): the exit-side process shows many per-destination UDP flows with no per-destination listener, so listener-based fanout logic does not describe it, and the shared TCP/UDP local port on the entry side is a distinguishing socket shape.
+
+| ID | Procedure | Behavior | Telemetry | ATT&CK | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| CH-P11 | SOCKS5 UDP ASSOCIATE relay (`udpsocks`) | Entry process binds one TCP and one UDP socket on the same port; accepted UDP datagrams are framed over the SSH channel; the exit process sends them from ephemeral UDP sockets to many destinations and returns replies. | Entry: TCP listen plus UDP bind on same port plus tunnel egress. Exit: per-destination outbound UDP flows from one process plus a TCP peer. Unconnected UDP sends are absent on sensors that log only connect(). | T1090.001, T1572 | High |
+| CH-P12 | Observed-peer UDP return admission and expiry | Return datagrams are restricted to observed UDP peers; state expires and is capped. | Same observables as CH-P03/CH-P04; hardening does not add a new host effect. | T1090.001, T1572 | High |
+
 ## Safe validation
 
 Use synthetic process/network fixtures or an authorized benign tunnel product exercising equivalent listener/egress relationships. Do not build or execute Chisel for validation. Verify normalized process identity, socket direction, UDP ownership, HTTP Upgrade visibility, correlation windows, and collection health independently.

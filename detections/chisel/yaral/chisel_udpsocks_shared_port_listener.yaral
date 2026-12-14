@@ -1,0 +1,33 @@
+rule chisel_udpsocks_shared_port_listener {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects one process owning a TCP listener and a UDP socket on the same local port together with outbound tunnel-like connectivity, the listener-side shape of a SOCKS5 UDP ASSOCIATE relay carried over an encrypted tunnel"
+    date = "2026-12-14"
+    status = "experimental"
+    severity = "MEDIUM"
+    severity_rationale = "Same-port TCP and UDP ownership plus same-process egress is closer to a SOCKS5 UDP relay than a bare UDP bind, but DNS servers and some media or VPN software share the shape"
+    procedure_ids = "CH-P11"
+    log_source_prerequisites = "EDR TCP listen, UDP bind and outbound connection telemetry with stable process entity and local port"
+    false_positives = "DNS resolvers and forwarders, mDNS or media services, VPN and approved SOCKS or UDP proxy software"
+    references = "reports/chisel/source-analysis.md"
+    validation_status = "needs_validation"
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/chisel/detection-review.md"
+  events:
+    $l.metadata.product_event_type = "NETWORK_LISTEN"
+    $l.principal.hostname = $host
+    $l.principal.process.product_specific_process_id = $pid
+    $l.principal.port = $port
+    $u.metadata.product_event_type = "UDP_BIND"
+    $u.principal.hostname = $host
+    $u.principal.process.product_specific_process_id = $pid
+    $u.principal.port = $port
+    $n.metadata.event_type = "NETWORK_CONNECTION"
+    $n.network.direction = "OUTBOUND"
+    $n.principal.hostname = $host
+    $n.principal.process.product_specific_process_id = $pid
+  match:
+    $host, $pid over 15m
+  condition:
+    $l and $u and $n
+}

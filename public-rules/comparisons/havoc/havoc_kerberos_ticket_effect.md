@@ -94,3 +94,10 @@ This proposal is actual detection logic for the scoped missing branch, not an au
 
 - Candidate links re-pinned to elastic-security `9d792a8`, microsoft-sentinel `c3361d9`, splunk-security-content `2150948`, chronicle-community `dbc9beb`. The decision trail above is unchanged.
 - `detections/endpoint/windows_steal_or_forge_kerberos_tickets_klist.yml` differs between 457ce9f and 2150948 only in line endings (snapshot path moved where applicable); content is identical.
+
+## Refresh 2026-12-14 (public-rule revision change)
+
+- Re-pinned candidates: elastic-security `12d3035`, splunk-security-content `d4fb497` (previously `9d792a8` / `2150948`). Upstream path checked: detections/endpoint/windows_steal_or_forge_kerberos_tickets_klist.yml.
+- Observed upstream delta: version 9 to 10: adds the Cisco Endpoint Visibility Module process-activity data source and a test dataset (modification 2026-11-26); detection search logic not changed in the diff reviewed.
+- Decision (re-decided this run): **reject** any canonical change. Reason: a new telemetry source alias with no new behavior branch; our rule's field model and ticket-effect branch are unaffected. Treating the Cisco EVM schema as an unverified mapping, so no adoption.
+- Canonical YARA-L unchanged; the proposal above and its decision stand; no translation, telemetry or dependency regeneration needed.

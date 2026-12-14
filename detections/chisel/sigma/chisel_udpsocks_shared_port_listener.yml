@@ -1,0 +1,22 @@
+title: "Detects one process owning a TCP listener and a UDP socket on the same local port together with outbound tunnel-like connectivity, the listener-side shape of a SOCKS5 UDP ASSOCIATE relay carried over an encrypted tunnel"
+name: chisel_udpsocks_shared_port_listener
+status: experimental
+description: "Detects one process owning a TCP listener and a UDP socket on the same local port together with outbound tunnel-like connectivity, the listener-side shape of a SOCKS5 UDP ASSOCIATE relay carried over an encrypted tunnel"
+source_yaral: "detections/chisel/yaral/chisel_udpsocks_shared_port_listener.yaral"
+translation_status: experimental_needs_backend_mapping_and_validation
+fidelity: partial
+schema_profile: schemas/sigma.yml
+assumptions_and_gaps: "Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend."
+references:
+  - "reports/chisel/source-analysis.md"
+procedure_ids: "CH-P11"
+log_source_prerequisites: "EDR TCP listen, UDP bind and outbound connection telemetry with stable process entity and local port"
+logsource:
+  category: generic
+detection:
+  selection_event_type:
+    event.code: ["NETWORK_CONNECTION", "NETWORK_LISTEN", "UDP_BIND"]
+  condition: selection_event_type
+falsepositives:
+  - "DNS resolvers and forwarders, mDNS or media services, VPN and approved SOCKS or UDP proxy software"
+level: medium

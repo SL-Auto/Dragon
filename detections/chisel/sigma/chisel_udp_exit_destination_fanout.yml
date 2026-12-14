@@ -1,0 +1,22 @@
+title: "Detects one process sending outbound UDP to many distinct destinations while also holding an established TCP peer connection, the exit-side effect of a tunneled SOCKS5 UDP ASSOCIATE relay; does not depend on a listener event inside the window"
+name: chisel_udp_exit_destination_fanout
+status: experimental
+description: "Detects one process sending outbound UDP to many distinct destinations while also holding an established TCP peer connection, the exit-side effect of a tunneled SOCKS5 UDP ASSOCIATE relay; does not depend on a listener event inside the window"
+source_yaral: "detections/chisel/yaral/chisel_udp_exit_destination_fanout.yaral"
+translation_status: experimental_needs_backend_mapping_and_validation
+fidelity: partial
+schema_profile: schemas/sigma.yml
+assumptions_and_gaps: "Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend."
+references:
+  - "reports/chisel/source-analysis.md"
+procedure_ids: "CH-P11"
+log_source_prerequisites: "EDR outbound connection telemetry that records per-destination UDP flows with protocol and stable process entity"
+logsource:
+  category: generic
+detection:
+  selection_event_type:
+    event.code: ["NETWORK_CONNECTION"]
+  condition: selection_event_type
+falsepositives:
+  - "DNS resolvers and forwarders, browsers and updaters using QUIC, peer-to-peer, game, VoIP and monitoring software"
+level: medium

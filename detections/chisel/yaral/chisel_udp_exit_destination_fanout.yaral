@@ -1,0 +1,31 @@
+rule chisel_udp_exit_destination_fanout {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects one process sending outbound UDP to many distinct destinations while also holding an established TCP peer connection, the exit-side effect of a tunneled SOCKS5 UDP ASSOCIATE relay; does not depend on a listener event inside the window"
+    date = "2026-12-14"
+    status = "experimental"
+    severity = "MEDIUM"
+    severity_rationale = "Per-destination UDP fanout from one process is the observable exit-side effect and does not rely on a startup listener event, but resolvers, browsers using QUIC and game or media clients also fan out"
+    procedure_ids = "CH-P11"
+    log_source_prerequisites = "EDR outbound connection telemetry that records per-destination UDP flows with protocol and stable process entity"
+    false_positives = "DNS resolvers and forwarders, browsers and updaters using QUIC, peer-to-peer, game, VoIP and monitoring software"
+    references = "reports/chisel/source-analysis.md"
+    validation_status = "needs_validation"
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/chisel/detection-review.md"
+  events:
+    $u.metadata.event_type = "NETWORK_CONNECTION"
+    $u.network.direction = "OUTBOUND"
+    $u.network.ip_protocol = "UDP"
+    $u.principal.hostname = $host
+    $u.principal.process.product_specific_process_id = $pid
+    $u.target.ip = $destination
+    $t.metadata.event_type = "NETWORK_CONNECTION"
+    $t.network.ip_protocol = "TCP"
+    $t.principal.hostname = $host
+    $t.principal.process.product_specific_process_id = $pid
+  match:
+    $host, $pid over 10m
+  condition:
+    $t and #u >= 8 and count_distinct($destination) >= 6
+}
