@@ -1,0 +1,27 @@
+schema_version: 1
+tool_id: perfectpioneer-kukurat
+name: "PerfectPioneer RAT and KUKURAT"
+lifecycle_status: blocked_source
+analyzed_revision: "unknown"
+context_entry_points:
+  registry: registry/tools.yml
+counts:
+  procedures: 0
+  canonical_rules: 0
+  spl_translations: 0
+  kql_translations: 0
+  sql_translations: 0
+  eql_translations: 0
+  sigma_translations: 0
+completion_states:
+  source_analysis: blocked_source
+  canonical_detection: not_started
+  telemetry_reconciliation: not_started
+  secondary_translation: not_started
+  rule_validation_labels: "not_applicable"
+artifact_hashes:
+  registry: 9ce7a788ac1736393a814a16374a8604b0a7452c65931661fe77b40fa0ef20f0
+rules:
+  []
+unresolved:
+  source_blockers: 0

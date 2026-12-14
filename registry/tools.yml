@@ -352,3 +352,14 @@ tools:
     last_reviewed: 2026-12-13
     evidence: [{ path: research/emerging-attacker-tooling-2026-12-13.md }]
     notes: "Victim-host stealer used in the North Korea-linked WaterPlum/Contagious Interview operation. Apiiro's direct backend investigation corroborated deployment control, host profiling and keylogging and supplied defensive indicators. Safe public evidence cannot provide a complete victim-side source/module inventory; no repository, code, package, binary, archive, or sample was acquired."
+
+  - id: perfectpioneer-kukurat
+    name: PerfectPioneer RAT and KUKURAT
+    aliases: [PerfectPioneer, KUKURAT, TGR-STA-0049 custom RATs]
+    category: malware
+    status: blocked_source
+    source_code: { availability: unavailable, repository: null, analyzed_revision: unknown }
+    first_seen: unknown
+    last_reviewed: 2026-12-14
+    evidence: [{ path: research/emerging-attacker-tooling-2026-12-14.md }]
+    notes: "Victim-host RATs (Go and modular C++) with HTTP/3 and HTTP/2 C2 reported by Unit 42 on 2026-11-16. Public evidence is limited to report prose and IOCs; no repository, code, package, binary, archive, or sample was acquired, so a complete victim-side source/module inventory is not possible."

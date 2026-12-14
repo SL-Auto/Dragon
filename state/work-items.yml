@@ -15,6 +15,7 @@ parked:
   - { tool_id: mayabot, name: "MayaBot", lifecycle_status: blocked_source }
   - { tool_id: neural-override, name: "Neural Override", lifecycle_status: blocked_source }
   - { tool_id: ottercookie, name: "OtterCookie", lifecycle_status: blocked_source }
+  - { tool_id: perfectpioneer-kukurat, name: "PerfectPioneer RAT and KUKURAT", lifecycle_status: blocked_source }
   - { tool_id: revstealer, name: "REVSTEALER", lifecycle_status: blocked_source }
   - { tool_id: spawnchimera, name: "SPAWNCHIMERA", lifecycle_status: blocked_source }
   - { tool_id: systemkiller, name: "SystemKiller", lifecycle_status: blocked_source }
