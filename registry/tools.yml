@@ -67,7 +67,7 @@ tools:
     aliases: []
     category: credential-access
     status: analyzed
-    source_code: { availability: public, repository: https://github.com/gentilkiwi/mimikatz, analyzed_revision: 306bc6b43099c7b698f2898401fddbded6a630c8 }
+    source_code: { availability: public, repository: https://github.com/gentilkiwi/mimikatz, analyzed_revision: 7663c7cad24c964beb4e6601b7559388ac65edd4 }
     first_seen: unknown
     last_reviewed: 2026-08-15
     evidence: [{ path: RED_TEAM_TOOL_DETECTION_PRIORITIES.md }, { path: reports/mimikatz/source-analysis.md }, { path: coverage/mimikatz.yml }, { path: detections/mimikatz/ }, { path: reviews/mimikatz/detection-review.md }]
@@ -363,3 +363,23 @@ tools:
     last_reviewed: 2026-12-14
     evidence: [{ path: research/emerging-attacker-tooling-2026-12-14.md }]
     notes: "Victim-host RATs (Go and modular C++) with HTTP/3 and HTTP/2 C2 reported by Unit 42 on 2026-11-16. Public evidence is limited to report prose and IOCs; no repository, code, package, binary, archive, or sample was acquired, so a complete victim-side source/module inventory is not possible."
+  - id: phantomnet-eagerbee
+    name: PhantomNet, EAGERBEE, ShadowRelay and Typhoon Loader
+    aliases: [PhantomNet, EAGERBEE, ShadowRelay, Typhoon Loader, WasmLoader, HelloNet]
+    category: malware
+    status: blocked_source
+    source_code: { availability: unavailable, repository: null, analyzed_revision: unknown }
+    first_seen: unknown
+    last_reviewed: 2026-12-15
+    evidence: [{ path: research/emerging-attacker-tooling-2026-12-15.md }]
+    notes: "Victim-host Windows backdoors and loaders (service-hosted DLLs, AutoIt shellcode chain, WebSocket/TLS/TCP C2) described by Kaspersky Securelist on 2026-12-03. No public repository or builder; IOCs and YARA are withheld to subscribers. No sample acquired, so a source/module inventory is not possible."
+  - id: shadowwraith
+    name: ShadowWraith
+    aliases: [ShadowWraith, Backdoor:Win64/ShadowWraith.A!dha, Backdoor:MSIL/ShadowWraith.B!dha]
+    category: malware
+    status: blocked_source
+    source_code: { availability: unavailable, repository: null, analyzed_revision: unknown }
+    first_seen: unknown
+    last_reviewed: 2026-12-15
+    evidence: [{ path: research/emerging-attacker-tooling-2026-12-15.md }]
+    notes: "64-bit .NET Windows backdoor that compiles and runs operator-supplied C# in memory (Microsoft Threat Intelligence, 2026-12-11; read only via secondary reporting, primary post not retrieved). No public source; no sample acquired."

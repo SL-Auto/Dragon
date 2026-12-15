@@ -3,7 +3,7 @@
 Generated context view. Use the coverage ledger and cited report as authoritative evidence.
 
 - Tool ID: mimikatz
-- Revision: 306bc6b43099c7b698f2898401fddbded6a630c8
+- Revision: 7663c7cad24c964beb4e6601b7559388ac65edd4
 - Lifecycle: analyzed
 - Full evidence: reports/mimikatz/source-analysis.md
 - Coverage ledger: coverage/mimikatz.yml

@@ -2,7 +2,7 @@
 
 ## Scope
 
-- Tool revision: `306bc6b43099c7b698f2898401fddbded6a630c8`
+- Tool revision: `7663c7cad24c964beb4e6601b7559388ac65edd4`
 - Detection files: 19 one-rule-per-file detections under `detections/mimikatz/yaral/`
 - Generated/reviewed: 2026-08-16
 - Status: `complete_for_experimental_rules`

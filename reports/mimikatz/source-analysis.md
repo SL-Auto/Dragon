@@ -79,3 +79,15 @@ Each entry gives ordered behavior, effect, ATT&CK, telemetry, gaps, and safe val
 ## Conclusion
 
 Every registered command and companion entry surface at the pinned revision maps to P01-P46; every procedure has telemetry, gaps, ATT&CK disposition, and a non-executing validation approach. The source inventory is comprehensive for this revision. Telemetry mappings remain `needs_validation`, and no event by itself attributes behavior to Mimikatz.
+
+## Revision delta 2026-12-15: `306bc6b43099c7b698f2898401fddbded6a630c8` to `7663c7cad24c964beb4e6601b7559388ac65edd4`
+
+Static analysis only. A blobless clone was read in a scratch directory, never built or run; no binaries retained. Upstream moved 9 commits (6 files; latest 2026-12-12).
+
+Observed source facts:
+
+- `sekurlsa::kerberos`, `sekurlsa::tickets` and `sekurlsa::ekeys` gain Windows build-specific structure offsets for 1809, Server 2022 and Windows 11 24H2 (Kerberos logon-session, ticket-cache and key-list layouts; a 24H2 hash-password layout) ([kuhl_m_sekurlsa_kerberos.c](https://github.com/gentilkiwi/mimikatz/blob/7663c7cad24c964beb4e6601b7559388ac65edd4/mimikatz/modules/sekurlsa/packages/kuhl_m_sekurlsa_kerberos.c), [kuhl_m_sekurlsa.c](https://github.com/gentilkiwi/mimikatz/blob/7663c7cad24c964beb4e6601b7559388ac65edd4/mimikatz/modules/sekurlsa/kuhl_m_sekurlsa.c)).
+- `sid::patch` gains a Windows 11 24H2 pattern entry for the NTDS loopback-check and reserved-attribute patch targets ([kuhl_m_sid.c](https://github.com/gentilkiwi/mimikatz/blob/7663c7cad24c964beb4e6601b7559388ac65edd4/mimikatz/modules/kuhl_m_sid.c)).
+- `hardware::sr98 nedap` encoder gains six-digit card-number handling and a different checksum; it only formats data for an attached RFID writer ([kuhl_m_sr98.c](https://github.com/gentilkiwi/mimikatz/blob/7663c7cad24c964beb4e6601b7559388ac65edd4/mimikatz/modules/kuhl_m_sr98.c)).
+
+Inference (high confidence): no command, module or host-visible operation is added. The delta widens OS-build coverage of existing procedures P07-P09 (LSASS read and parse), P10 (Kerberos cache) and P29 (SID/NTDS patch); P42 is unchanged in host effect. The observable effect (process access to LSASS, cross-process write to NTDS host process) does not depend on OS build, so existing rules keep their logic. Operational consequence for defenders: newer Windows 11 24H2 / Server 2025 hosts are no longer outside the tool's Kerberos-extraction reach, so scoping that assumed incompatibility is unsafe.

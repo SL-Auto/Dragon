@@ -2,7 +2,7 @@ schema_version: 1
 tool_id: mimikatz
 name: "Mimikatz"
 lifecycle_status: analyzed
-analyzed_revision: "306bc6b43099c7b698f2898401fddbded6a630c8"
+analyzed_revision: "7663c7cad24c964beb4e6601b7559388ac65edd4"
 context_entry_points:
   registry: registry/tools.yml
   summary: summaries/mimikatz.md
@@ -24,11 +24,11 @@ completion_states:
   secondary_translation: draft_complete
   rule_validation_labels: "19 needs_validation"
 artifact_hashes:
-  registry: 9ce7a788ac1736393a814a16374a8604b0a7452c65931661fe77b40fa0ef20f0
-  coverage: e0a42a8c8899e2b48f5248c146bb957eaeaa8bc8914802e3573196a255e74140
-  report: 20a5bb1808b093ce3e81a82f0bb0b2a52bbf3db518a1c7e950cf67b1410f2abc
-  telemetry: d09a6f61abc9a0890cfabde28e6a00bc14ac498443696a80d9a2f9043b473ce4
-  detection_review: 963e155e8971f6a5045fe79865f4d17c7110c090e612a64d839c939472d850c7
+  registry: c61a023ab0c5d7817c68a54d5d4eb89b93166b2f21315be82fea72122310fc15
+  coverage: 78a786f64ca1c841a572281e36cf715c6fcc9718179669d5006577975ca0104e
+  report: 802177b11419aac420ea2c59fa9df9cf314f082aec8a9f6f3c9fda4ade774647
+  telemetry: 9f65e946eb13abff78e5f24247b1378e6cce5d088f6326ca3c9896b85c975cb7
+  detection_review: e3772dc5f3f97488394dc5983fd185fc715179c7c1fc5d39f4cacc86f7f99c98
   translation_review: 2592d4a5598a1852a84d958c4700c86cb13b47de27c7c0ebfcd620dc84320ef2
 rules:
   - { name: mimikatz_account_secret_change, severity: medium, procedures: "P16", dependency: dependencies/mimikatz/mimikatz_account_secret_change.yml, canonical_sha256: 66d0f40e547f3f9e2415dab8bd67adac1528b43f9044d9d108d9b10e37db07c3 }

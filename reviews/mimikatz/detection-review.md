@@ -139,3 +139,10 @@ The revised set has no broad signer/process allowlists, no mutable tool-name dep
 ### Re-review of the two new rules
 
 Both new rules use only fields already established by the existing reviewed ruleset (no new schema dependency), keep `status = "experimental"` and `validation_status = "needs_validation"`, and are additive compensating signals rather than replacements — the previously reviewed atomic rules `mimikatz_sensitive_store_access` and `mimikatz_service_driver_module_change` are unchanged. No blocker findings were raised.
+
+### MK-DR-12 — 2026-12-15 delta review (`306bc6b` to `7663c7c`)
+
+- Finding A, `medium`: `mimikatz_lsass_memory_access`, `mimikatz_kerberos_activity` and `mimikatz_directory_mutation` key on process-access and directory-mutation effects, not OS build; the new 24H2/2022/1809 offset tables add no new signal and no rule depends on a version exclusion. Resolution: `no_change_needed`.
+- Finding B, `medium`: environments that excluded Windows 11 24H2 / Server 2025 hosts from LSASS-access alerting on the belief that the tool cannot parse them are exposed. Resolution: telemetry deployment note only; no rule scope uses build numbers.
+- Finding C, `low`: the sr98 encoder change has no endpoint observable beyond P42 (hardware enumeration); no change.
+- Re-review: no rule, translation or comparison changed; canonical hashes are unchanged.
