@@ -85,7 +85,7 @@ tools:
     aliases: [SharpHound, AzureHound]
     category: discovery
     status: analyzed
-    source_code: { availability: public, repository: https://github.com/SpecterOps/BloodHound, analyzed_revision: bloodhound-v9.5.1_sharphound-a2f8435_common-fcb6cb9_azurehound-23735c8 }
+    source_code: { availability: public, repository: https://github.com/SpecterOps/BloodHound, analyzed_revision: bloodhound-v9.5.1_sharphound-3a227dd_common-96f54e8_azurehound-bebffcc }
     first_seen: unknown
     last_reviewed: 2026-08-15
     evidence: [{ path: RED_TEAM_TOOL_DETECTION_PRIORITIES.md }, { path: EMERGING_ATTACKER_TOOLING_2026-08-15.md }, { path: sources/bloodhound-manifest.md }, { path: reports/bloodhound/source-analysis.md }, { path: coverage/bloodhound.yml }, { path: detections/bloodhound/ }, { path: reviews/bloodhound/detection-review.md }, { path: reviews/bloodhound/translation-review.md }, { path: telemetry/bloodhound.md }]

@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: bloodhound
+rule_name: bloodhound_remote_azure_vm_identity_registry_read
+canonical_path: detections/bloodhound/yaral/bloodhound_remote_azure_vm_identity_registry_read.yaral
+canonical_sha256: 1b444d0a56c58465a60b6def1fa71c4742248961569caebc35acd7d051661f3c
+description: "Detects one source reading the Windows Azure guest-agent registry key on several remote hosts in a short period, the host-visible effect of the collector's Azure registry collection that retrieves each machine's Azure VM identifier"
+severity: medium
+procedure_ids: ["BH-021"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "EDR REGISTRY_READ or scoped 4656/4663 with full key path, source identity and target host; remote registry service access on targets"
+atomic_event_types: ["4656", "4663", "REGISTRY_READ"]
+required_udm_fields: ["metadata.product_event_type", "principal.hostname", "target.hostname", "target.registry.registry_key"]
+correlation_window: "20m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Cloud inventory, CMDB and configuration-management agents, and Azure Arc or Defender discovery tooling"
+references: "reports/bloodhound/source-analysis.md"
+translations:
+  spl: { path: "detections/bloodhound/spl/bloodhound_remote_azure_vm_identity_registry_read.spl", sha256: 36ef10749560b4adf6d3efd605cc3a8e298523623e1b0cd2982e09d24d191bfd, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/bloodhound/kql/bloodhound_remote_azure_vm_identity_registry_read.kql", sha256: 89206a93396461450e16a4dcb2313b4a027a070763b20d3cd65a282cb11bcb17, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/bloodhound/sql/bloodhound_remote_azure_vm_identity_registry_read.sql", sha256: 6731652f9c34a82f20f17506650706a36eedd0bfd15ec5008cd0c4e6c2b4f069, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/bloodhound/eql/bloodhound_remote_azure_vm_identity_registry_read.eql", sha256: 62a79f89e748d9709142e7025e688830e1ce7043e35a7d6c290bec9e75ca7030, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/bloodhound/sigma/bloodhound_remote_azure_vm_identity_registry_read.yml", sha256: a8a8425191b4d911d57237612bfd309fe569b24a3876d625e8ffe5fce1bee391, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

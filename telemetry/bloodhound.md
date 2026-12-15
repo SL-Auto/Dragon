@@ -2,8 +2,8 @@
 
 ## Scope
 
-- Tool revision: `bloodhound-v9.5.1_sharphound-a2f8435_common-fcb6cb9_azurehound-23735c8`
-- Detection files: 21 one-rule-per-file canonical detections under `detections/bloodhound/yaral/`
+- Tool revision: `bloodhound-v9.5.1_sharphound-3a227dd_common-96f54e8_azurehound-bebffcc`
+- Detection files: 22 one-rule-per-file canonical detections under `detections/bloodhound/yaral/`
 - Generated/reviewed: 2026-08-15; five compensating rules added and reconciled 2026-11-21
 - Status: `complete_for_experimental_rules`
 
@@ -35,6 +35,7 @@
 | `bloodhound_samr_local_group_enumeration` | BH-009,010 | BH-TEL-04 | SAMR/LSA operation and source-to-target identity | group/right criticality | unavailable in normal Windows events |
 | `bloodhound_sysvol_policy_file_collection` | BH-011 | BH-TEL-05,07 | source and multiple SYSVOL policy paths (path-segment anchored) within 30 minutes | process identity, normal GPO refresh baseline | 5140 alone lacks paths; EDR may omit remote reads (BH-DR-31) |
 | `bloodhound_remote_security_configuration_reads` | BH-012 | BH-TEL-04,06 | complete sensitive registry path, source and target | posture-scanner identity | Sysmon changes do not cover reads |
+| `bloodhound_remote_azure_vm_identity_registry_read` | BH-021 | BH-TEL-04,06 | full registry path under SOFTWARE\Microsoft\Windows Azure, source and target | inventory-tool identity | Remote reads need registry read auditing; Sysmon registry events do not cover reads |
 | `bloodhound_service_protocol_probe_fanout` | BH-013 | BH-TEL-03 | process-attributed connection target with a `service_family` label (webdav/smb/ldap/ldaps) | scanner/asset role | without the service-family label the rule cannot match; broad/noisy without process and role context (BH-DR-30) |
 | `bloodhound_recurrent_collection_activity` | BH-014 | BH-TEL-01,02,04,06 | stable process entity, target breadth, four-hour retention and **required** process prevalence (`rare`) | scheduled-job baseline | silent without prevalence enrichment (BH-DR-32); PID reuse or missing targets invalidates correlation |
 | `bloodhound_collection_archive_creation` | BH-015 | BH-TEL-07 | same host and process: multiple JSON/CSV creates plus an archive create within 10 minutes | delete events, hashes | no archive or memory-only output is missed (BH-DR-28) |

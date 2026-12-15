@@ -2,7 +2,7 @@ schema_version: 1
 tool_id: bloodhound
 name: "BloodHound collectors"
 lifecycle_status: analyzed
-analyzed_revision: "bloodhound-v9.5.1_sharphound-a2f8435_common-fcb6cb9_azurehound-23735c8"
+analyzed_revision: "bloodhound-v9.5.1_sharphound-3a227dd_common-96f54e8_azurehound-bebffcc"
 context_entry_points:
   registry: registry/tools.yml
   summary: summaries/bloodhound.md
@@ -10,25 +10,25 @@ context_entry_points:
   report: reports/bloodhound/source-analysis.md
   telemetry: telemetry/bloodhound.md
 counts:
-  procedures: 20
-  canonical_rules: 21
-  spl_translations: 21
-  kql_translations: 21
-  sql_translations: 21
-  eql_translations: 21
-  sigma_translations: 21
+  procedures: 21
+  canonical_rules: 22
+  spl_translations: 22
+  kql_translations: 22
+  sql_translations: 22
+  eql_translations: 22
+  sigma_translations: 22
 completion_states:
   source_analysis: complete
   canonical_detection: complete
   telemetry_reconciliation: complete_for_experimental_rules
   secondary_translation: draft_complete
-  rule_validation_labels: "21 needs_validation"
+  rule_validation_labels: "22 needs_validation"
 artifact_hashes:
-  registry: 50ee311f159ce575edf6b1b67b2be1fd688c3d3d5f4ca2736686d458ccd208e0
-  coverage: 4b2a440b281bca4c7dc27593487aec08d524bb1dc80c1abb58c5106e1a6e0288
-  report: 37155793e9719fbe4f91c3dbe399e9ccb0ceda8b94e84d1bc0b6dd0ae69d3bb5
-  telemetry: e32a97559f45767f8d82d8d735047904014d4be4c7f91c060aebfbffa371b0df
-  detection_review: 249c07a9cb174aec76ed7210661e9eaa9cf1ee1b6fa5253f772cb97d60673021
+  registry: 700c802857ff559a9a83b3943aae9a5147f0f46c746b854a04d7187a6406b22b
+  coverage: 0aa537835ce1c3f30b1da8cb18abfa2849f236d3022449aacd53a4295e5d5885
+  report: 01ba656137f363bd518dc5a4201f7179a9c4f07ae7269be212f43f7dc1b81276
+  telemetry: beae3dbeb326d1c4a731ae952c2603623db35e22ee3ac4dd433240dae07cf960
+  detection_review: d872a132cf8c874a125d24b6dc5f0f78fecc2f9ad4477454fda260c5b6142948
   translation_review: c8c8378aaba26c18028ef37a4f3ceb63dbe8c5b2bd7639e57d8b10d02e9cf61a
 rules:
   - { name: bloodhound_azure_authentication_context, severity: medium, procedures: "BH-016", dependency: dependencies/bloodhound/bloodhound_azure_authentication_context.yml, canonical_sha256: 877ef43c851f41b6394f0f1c649b62dfddcf90404f18e0043f0bc2d0c58cbae1 }
@@ -43,6 +43,7 @@ rules:
   - { name: bloodhound_ldap_directory_discovery_fanout, severity: high, procedures: "BH-002,BH-004", dependency: dependencies/bloodhound/bloodhound_ldap_directory_discovery_fanout.yml, canonical_sha256: 1832fae8e6508a654846027dc347f20e273fb1aae0a21548bb6d8fbfc9aa618a }
   - { name: bloodhound_process_to_directory_effect, severity: medium, procedures: "BH-001", dependency: dependencies/bloodhound/bloodhound_process_to_directory_effect.yml, canonical_sha256: 14892613f472f068979cc0b750456a992fe827008455317d7d7ecd9718be801a }
   - { name: bloodhound_recurrent_collection_activity, severity: medium, procedures: "BH-014", dependency: dependencies/bloodhound/bloodhound_recurrent_collection_activity.yml, canonical_sha256: 2bbaf30528c1bf35b6f43ee4463b29864f79f0dc0071e1656ffaf75d4d41185e }
+  - { name: bloodhound_remote_azure_vm_identity_registry_read, severity: medium, procedures: "BH-021", dependency: dependencies/bloodhound/bloodhound_remote_azure_vm_identity_registry_read.yml, canonical_sha256: 1b444d0a56c58465a60b6def1fa71c4742248961569caebc35acd7d051661f3c }
   - { name: bloodhound_remote_security_configuration_reads, severity: high, procedures: "BH-012", dependency: dependencies/bloodhound/bloodhound_remote_security_configuration_reads.yml, canonical_sha256: 9c6173a622eee840ac1c22423688d51fc12a3d3ebaace3b01c7025b33df9e877 }
   - { name: bloodhound_remote_security_configuration_value_reads, severity: high, procedures: "BH-012", dependency: dependencies/bloodhound/bloodhound_remote_security_configuration_value_reads.yml, canonical_sha256: 2fb2ea96c8a30ec2288caccce4041e5473c246ffe025d219aed90513199147fb }
   - { name: bloodhound_remote_session_registry_collection, severity: high, procedures: "BH-007,BH-008", dependency: dependencies/bloodhound/bloodhound_remote_session_registry_collection.yml, canonical_sha256: cf80eefa4e3d63dcabb48130981bc2e6168c92ad84bdbc61e71ac0fdd6f7b4fa }

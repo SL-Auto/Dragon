@@ -97,3 +97,16 @@ AzureHound streams JSON output and supports configure/start plus Windows service
 ## Defensive conclusion
 
 BloodHound collector activity is a multi-protocol discovery workflow, not a stable process name or filename. Strong coverage correlates directory/cloud enumeration breadth, one-source-to-many-target RPC/SMB behavior, sensitive registry/SYSVOL reads and collection artifact lifecycle. All rules are behavioral hypotheses and deliberately non-attributive. Tenant parser mapping and authorized fixtures are required before deployment.
+
+## Revision delta 2026-12-15: collectors only
+
+Components: SharpHound `a2f8435` to `3a227dd` (12 files), SharpHoundCommon `fcb6cb9` to `96f54e8` (44 files), AzureHound `23735c8` to `bebffcc` (287 files). Static analysis only: blobless clones read in scratch, never built or run. The BloodHound server (`v9.5.1` to `v9.11.0`) is out of eligibility scope and was not analyzed; the `v9.5.1` label in the revision string is a legacy server tag kept for continuity.
+
+Observed source facts:
+
+- New collection method `AzureRegistry` reads `HKLM\SOFTWARE\Microsoft\Windows Azure` value `VmId` on remote computers through the existing remote-registry strategies ([RegistryProcessor.cs](https://github.com/SpecterOps/SharpHoundCommon/blob/96f54e8d39f1c69c0f56011f169811089a04d7fc/src/CommonLib/Processors/RegistryProcessor.cs)). This is new procedure BH-021.
+- CA collection adds the CA `InterfaceFlags` (RPC encryption enforced bit) and the active policy module `DisabledExtensions` values, read through remote registry under the CertSvc configuration key ([CertAbuseProcessor.cs](https://github.com/SpecterOps/SharpHoundCommon/blob/96f54e8d39f1c69c0f56011f169811089a04d7fc/src/CommonLib/Processors/CertAbuseProcessor.cs)): same key family as BH-012.
+- LDAP collection adds the Configuration `CN=Sites` container and its ACLs, the `msDS-aADObjectID` attribute for users and groups, and custom deny ACE handling: extensions of BH-002 to BH-004 using the same query and security-descriptor control.
+- AzureHound has no added API calls in the delta (dependency and Go version bumps, proxy-credential header fix, log management, error handling).
+
+Inference (high confidence): BH-012 (CertSvc path) and BH-003 (security-descriptor reads) already cover the CA and Sites extensions; the Azure VM-identifier registry read was not matched by any existing rule, so BH-021 and a dedicated rule were added.

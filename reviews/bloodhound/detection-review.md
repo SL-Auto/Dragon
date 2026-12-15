@@ -295,3 +295,10 @@ No unresolved blocker remains.
 - Test threshold boundaries, reordered events, missing events, PID reuse, concurrent users and incomplete DC/cloud audit coverage.
 - Do not enable enrichment-dependent rules until collection-health monitoring proves the required fields are populated.
 - No unresolved blocker remains; all accepted gaps are telemetry limitations with compensating signals.
+
+### BH-DR-delta-2026-12-15
+
+- `medium`: `bloodhound_remote_security_configuration_reads` matches the CertSvc path, so the new CA `InterfaceFlags` and `DisabledExtensions` reads are covered; Sites ACL reads use the security-descriptor control already matched by `bloodhound_sensitive_directory_attribute_reads`. `no_change_needed`.
+- `high` (gap found): the remote read of `SOFTWARE\Microsoft\Windows Azure` (new `AzureRegistry` method, BH-021) matched no rule. New `bloodhound_remote_azure_vm_identity_registry_read` (MEDIUM). Challenges: the three-target threshold and 20 minute window are environmental and a slow collector (throttling is a supported option) falls below them (`accepted_gap`, compensating signal `bloodhound_recurrent_collection_activity`); inventory agents overlap, so no exclusion was added because process-name exclusions are mutable; the key can also be read by the Azure agent locally, but the rule requires distinct remote targets from one source host. Registry-read telemetry may be absent on the target (same gap as BH-012).
+- Re-review: no blocker; the rule reuses the field mapping of `bloodhound_remote_security_configuration_reads`.
+- Public-rule search for remote reads of that key found no counterpart (unrelated Elastic hits about WireServer network access and service persistence), so no comparison file was written.

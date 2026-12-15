@@ -1,0 +1,28 @@
+rule bloodhound_remote_azure_vm_identity_registry_read {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects one source reading the Windows Azure guest-agent registry key on several remote hosts in a short period, the host-visible effect of the collector's Azure registry collection that retrieves each machine's Azure VM identifier"
+    date = "2026-12-15"
+    status = "experimental"
+    severity = "MEDIUM"
+    severity_rationale = "Remote reads of the guest-agent key across several hosts are rare outside inventory tooling, but the data is an identifier rather than a credential, so impact is lower than security-configuration reads."
+    procedure_ids = "BH-021"
+    log_source_prerequisites = "EDR REGISTRY_READ or scoped 4656/4663 with full key path, source identity and target host; remote registry service access on targets"
+    false_positives = "Cloud inventory, CMDB and configuration-management agents, and Azure Arc or Defender discovery tooling"
+    references = "reports/bloodhound/source-analysis.md"
+    validation_status = "needs_validation"
+    validation_method = "Use sanitized remote reads of the key across several lab hosts and approved inventory negatives."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/bloodhound/detection-review.md"
+  events:
+    $e.metadata.product_event_type = /(REGISTRY_READ|4656|4663)/
+    re.regex($e.target.registry.registry_key, `(?i)SOFTWARE\\Microsoft\\Windows Azure`)
+    $e.principal.hostname = $source
+    $e.target.hostname = $target
+  match:
+    $source over 20m
+  outcome:
+    $targets = count_distinct($target)
+  condition:
+    $e and $targets >= 3
+}

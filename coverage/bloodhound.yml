@@ -1,6 +1,6 @@
 schema_version: 1
 tool_id: bloodhound
-analyzed_revision: bloodhound-v9.5.1_sharphound-a2f8435_common-fcb6cb9_azurehound-23735c8
+analyzed_revision: bloodhound-v9.5.1_sharphound-3a227dd_common-96f54e8_azurehound-bebffcc
 inventory_method: full-collector-command-and-collection-method-registration
 inventory_complete: true
 inventory_evidence:
@@ -31,9 +31,10 @@ procedures:
   - { id: BH-018, name: Azure Resource Manager hierarchy and resource enumeration, telemetry_status: assessed, detection_status: detected, detection_rules: [bloodhound_azure_resource_enumeration_fanout] }
   - { id: BH-019, name: Azure RBAC ownership access policy and eligibility enumeration, telemetry_status: assessed, detection_status: detected, detection_rules: [bloodhound_azure_rbac_enumeration] }
   - { id: BH-020, name: AzureHound output service lifecycle and local configuration artifacts, telemetry_status: assessed, detection_status: detected, detection_rules: [bloodhound_cloud_collection_output] }
+  - { id: BH-021, name: Azure VM identifier remote registry collection, telemetry_status: assessed, detection_status: detected, detection_rules: [bloodhound_remote_azure_vm_identity_registry_read] }
 completion:
-  total_procedures: 20
-  detected: 20
+  total_procedures: 21
+  detected: 21
   not_observable: 0
   blocked_source: 0
   unassessed: 0

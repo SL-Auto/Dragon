@@ -3,7 +3,7 @@
 Generated context view. Use the coverage ledger and cited report as authoritative evidence.
 
 - Tool ID: bloodhound
-- Revision: bloodhound-v9.5.1_sharphound-a2f8435_common-fcb6cb9_azurehound-23735c8
+- Revision: bloodhound-v9.5.1_sharphound-3a227dd_common-96f54e8_azurehound-bebffcc
 - Lifecycle: analyzed
 - Full evidence: reports/bloodhound/source-analysis.md
 - Coverage ledger: coverage/bloodhound.yml
@@ -30,3 +30,4 @@ Generated context view. Use the coverage ledger and cited report as authoritativ
 | BH-018 | Azure Resource Manager hierarchy and resource enumeration | assessed | detected | bloodhound_azure_resource_enumeration_fanout |
 | BH-019 | Azure RBAC ownership access policy and eligibility enumeration | assessed | detected | bloodhound_azure_rbac_enumeration |
 | BH-020 | AzureHound output service lifecycle and local configuration artifacts | assessed | detected | bloodhound_cloud_collection_output |
+| BH-021 | Azure VM identifier remote registry collection | assessed | detected | bloodhound_remote_azure_vm_identity_registry_read |
