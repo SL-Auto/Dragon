@@ -1,0 +1,23 @@
+rule impacket_fsrvp_pipe_access_by_unexpected_source {
+ meta:
+  author = "Detection Research Agent"
+  description = "Detects remote access to the FssagentRpc named pipe over IPC$ without requiring a shadow copy to be created, covering MS-FSRVP calls such as path-support probes that cause the target to authenticate outward or enumerate shadow-copy state"
+  date = "2026-12-15"
+  status = "experimental"
+  severity = "LOW"
+  severity_rationale = "Pipe access alone shows the File Server VSS Agent interface was reached but not what was done; legitimate backup and storage management use the same pipe."
+  procedure_ids = "IMP-25"
+  log_source_prerequisites = "Windows Security 5145 detailed file share auditing including IPC$ relative target names"
+  false_positives = "Backup and snapshot orchestration, storage management consoles, and vulnerability scanners that probe RPC pipes"
+  references = "reports/impacket/source-analysis.md, reviews/impacket/detection-review.md"
+  validation_status = "needs_validation"
+  review_status = "reviewed_with_gaps"
+  review_reference = "reviews/impacket/detection-review.md"
+ events:
+  $e.metadata.product_event_type = "5145"
+  re.regex($e.target.resource.name, `(?i)\\IPC\$\\FssagentRpc$`)
+  $e.principal.ip = $src
+  $e.target.hostname = $host
+ match: $src, $host over 15m
+ condition: $e
+}

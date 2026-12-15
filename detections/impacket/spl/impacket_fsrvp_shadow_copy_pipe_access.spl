@@ -1,0 +1,17 @@
+# source_yaral: detections/impacket/yaral/impacket_fsrvp_shadow_copy_pipe_access.yaral
+# translation_status: experimental_needs_backend_mapping_and_validation
+# fidelity: partial
+# rule_name: impacket_fsrvp_shadow_copy_pipe_access
+# severity: medium
+# procedure_ids: IMP-13, IMP-25
+# description: Detects remote access to the FssagentRpc named pipe over IPC$ followed by creation of a volume shadow copy on the same host, the target-side shape of an MS-FSRVP remote shadow-copy request
+# log_source_prerequisites: Windows Security 5145 detailed file share auditing including IPC$ relative target names; VSS/System shadow-copy creation event (VSS Application 8222) from the same host
+# false_positives: Backup and snapshot orchestration, Hyper-V and SQL VSS requestors, and storage management consoles using the File Server VSS Agent
+# references: reports/impacket/source-analysis.md, reviews/impacket/detection-review.md
+# assumptions_and_gaps: Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend.
+# schema_profile: schemas/splunk-cim.yml
+index=<configured_index>
+| where in(coalesce('metadata.product_event_type','metadata.event_type'), "5145", "8222")
+| eval canonical_rule="impacket_fsrvp_shadow_copy_pipe_access"
+| stats count values('metadata.product_event_type') as observed_event_types by 'principal.hostname', 'principal.user.userid'
+| where count > 0

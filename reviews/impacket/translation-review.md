@@ -28,3 +28,7 @@
   - **Replication rule:** SPL, KQL, SQL and Sigma `high`; EQL `partial`.
   - **Sequence rule:** KQL, SQL, EQL and Sigma `high`; SPL `partial`, because the `stats` correlation compares the earliest first-leg time with the latest second-leg time rather than per pair.
 - The generator drafts for `impacket_rapid_scheduled_task_create_and_run`, `impacket_remote_rpc_discovery` and `impacket_unusual_protocol_listener` were regenerated. The first previously emitted a wildcard event list, because the generator did not strip `^`/`$` from anchored alternations; that is now fixed in `scripts/translate-yaral.ps1`. The other two follow the port-equality fix (REVIEW-015).
+
+## 2026-12-15 additions
+
+Five new rules (`impacket_key_credential_link_write`, `impacket_pkinit_after_certificate_issue`, `impacket_fsrvp_shadow_copy_pipe_access`, `impacket_fsrvp_pipe_access_by_unexpected_source`, `impacket_adcs_san_differs_from_requester`) have generator-produced SPL, KQL, SQL, EQL and Sigma drafts with `fidelity: partial`. Exceptions: the serial-join in the PKINIT rule, the ordered pipe-then-VSS sequence and the `re.capture` identity comparison in the SAN rule are not expressed by the generator's candidate-retrieval output; each target needs a hand-written join or extraction.

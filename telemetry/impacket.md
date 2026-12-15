@@ -1,8 +1,8 @@
-﻿# impacket telemetry requirements
+# impacket telemetry requirements
 
 ## Scope
 
-- Tool revision: `c23b3d55bc846a2460a459437601a94bfd25a269`
+- Tool revision: `ae0c07c089fa8fc08aa26c6fbc058fbc322c3582`
 - Detection files: 23 one-rule-per-file detections under `detections/impacket/yaral/`
 - Generated/reviewed: 2026-08-15
 - Status: `complete_for_experimental_rules`
@@ -17,6 +17,10 @@
 | TEL-004 | Network IDS/NDR, firewall and endpoint sockets | SMB, RPC/DCOM, LDAP, MSSQL, mail, raw socket, ICMP, capture/listener events | source/destination, port, protocol/interface, process, account, bytes and direction | Collect east-west protocol metadata and endpoint socket listen/connect telemetry | Retain 14 days | Encryption/dynamic RPC ports and missing process identity reduce attribution | IMP-02, IMP-05, IMP-08, IMP-15â€“19, IMP-21â€“22 |
 | TEL-005 | Application and service audit | MSSQL, Exchange/mail, Terminal Services and remote registry | authenticated principal, source, action/query, target object, result | Enable product-native audit and centralize service logs | Retain 30 days | Coverage differs by product; Exchange source remains blocked in this revision | IMP-14â€“18 |
 | TEL-006 | EDR sensitive-store and artifact telemetry | credential store/hive/database reads and local artifact conversion | process, user, target path/object, operation, result | Enable sensitive file/registry reads and artifact lifecycle telemetry | Retain 14 days | Offline parsing/conversion is not uniquely observable | IMP-12â€“14, IMP-20 |
+| TEL-IMP-D1 | Certification authority host, Windows Security | 4887 (certificate issued) | requester, certificate serial number, template, subject and SAN attributes, CA host | Enable Audit Certification Services success on every issuing CA | Keep CA and DC events at least 1 hour for serial join | Serial field name differs per parser; web-enrollment and CES requests share the event | impacket_pkinit_after_certificate_issue, impacket_adcs_san_differs_from_requester; IMP-21, IMP-23, IMP-24 |
+| TEL-IMP-D2 | Domain controllers, Windows Security | 4768 PKINIT fields (PreAuthType 16, CertSerialNumber, CertIssuerName, status) | account, source IP, pre-auth type, certificate serial and issuer, result | Enable Kerberos Authentication Service success; certificate fields require current DC builds | Same window as D1 | Older DCs omit certificate fields so the join cannot match | impacket_pkinit_after_certificate_issue; IMP-23 |
+| TEL-IMP-D3 | Domain controllers, Windows Security | 5136 on msDS-KeyCredentialLink | actor, object DN, attribute, operation, value | SACL for Write Property on msDS-KeyCredentialLink for Everyone on user and computer containers | Retain for audit window | Attribute value may be truncated; writes from a relayed machine account look like the machine account | impacket_key_credential_link_write; IMP-10, IMP-24 |
+| TEL-IMP-D4 | File servers and hosts, Windows Security and Application | Security 5145 (IPC$ FssagentRpc) and VSS 8222 | source IP, account, share, relative target name, host; shadow-copy creation | Enable Detailed File Share; collect Application VSS events | 5 minute window per host | Detailed File Share volume is high; FSRVP requires File Server VSS Agent service state to be installed | impacket_fsrvp_shadow_copy_pipe_access, impacket_fsrvp_pipe_access_by_unexpected_source; IMP-25 |
 
 ## Rule-by-rule requirements
 
@@ -47,6 +51,11 @@
 | `impacket_new_machine_account_s4u` | IMP-07,IMP-11,IMP-22 | TEL-003 | DC Security 4741 (new computer account) and 4769 with requesting account and S4U context (description, `delegation_flow` or `TransmittedServices`) from every DC | delegation-provisioning service allowlist | Without S4U context in 4769 the second leg cannot be identified; missing DCs break the one-hour correlation (REVIEW-014) |
 | `impacket_terminal_services_session_control_by_other_actor` | IMP-18 | TEL-005 | session events 4778/4779 or LocalSessionManager 23/24/25 with both acting and session-owning identities | RPC/EDR enrichment supplying the acting identity | native events carry only the session user, so the rule is silent without enrichment (REVIEW-011) |
 | `impacket_wmi_activity_operational_class_signal` | IMP-05 | TEL-002 | WMI-Activity Operational 5857/5858/5860/5861 with operation text parsed to a class label and caller host | ClientMachine normalization | successful Win32_Process.Create is not logged by this provider (REVIEW-012) |
+| `impacket_key_credential_link_write` | IMP-10, IMP-24 | TEL-IMP-D3 | DC 5136 with attribute name and actor | Old/new value, source IP via 4624 | Without the SACL no event exists (accepted_gap) |
+| `impacket_pkinit_after_certificate_issue` | IMP-21, IMP-23, IMP-24 | TEL-IMP-D1, TEL-IMP-D2 | CA 4887 with serial and DC 4768 PreAuthType 16 with serial | Requester vs account comparison | Serial field unparsed so the join never matches |
+| `impacket_fsrvp_shadow_copy_pipe_access` | IMP-13, IMP-25 | TEL-IMP-D4 | 5145 FssagentRpc and VSS 8222 on the same host | Source IP baseline of backup servers | Missing detailed-share auditing or Application log forwarding |
+| `impacket_fsrvp_pipe_access_by_unexpected_source` | IMP-25 | TEL-IMP-D4 | 5145 FssagentRpc from a source IP | Source baseline of backup servers | Missing detailed-share auditing |
+| `impacket_adcs_san_differs_from_requester` | IMP-21, IMP-24 | TEL-IMP-D1 | CA 4887 with Requester and Attributes containing SAN UPN | Template name and enrollment-agent flags | Attributes not forwarded or parsed; DNS-SAN and SID-extension variants are not covered (accepted_gap) |
 
 ## Deployment order
 
@@ -66,6 +75,8 @@
 - [ ] Collection volume, privacy, and access controls were reviewed.
 
 ## Unresolved telemetry gaps
+
+- 2026-12-15: MS-CAPR calls ride the lsarpc pipe and LDAP Schannel certificate binds produce ordinary 4624 events; neither has a distinguishing native event (IMP-26, IMP-27 `not_observable`).
 
 - 2026-11-21: acting identity for session control and successful WMI method execution are not present in native provider events (REVIEW-011, REVIEW-012).
 

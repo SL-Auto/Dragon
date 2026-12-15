@@ -1,6 +1,6 @@
 # Ligolo-ng telemetry requirements
 
-Scope: the victim-side agent at revision `e543732f4be6dc899096ae322ae620bf010bfbfc`. The operator proxy is out of scope.
+Scope: the victim-side agent at revision `74c7afced8af76f7a88d2c5732f07b09d9944b47`. The operator proxy is out of scope.
 
 ## Consolidated collection plan
 

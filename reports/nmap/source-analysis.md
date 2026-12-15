@@ -9,7 +9,7 @@ authority: reference
 
 ## Scope and safety
 
-- **Revision:** static analysis of official revision `80dd68b8d88cbc89e584941e9ba68e57247d2230` (committed 2026-11-20) from <https://github.com/nmap/nmap>, accessed 2026-11-21.
+- **Revision:** static analysis of official revision `049fc8a3ff9c36a6830f2edcc17f87bee7e9ae35` (committed 2026-11-20) from <https://github.com/nmap/nmap>, accessed 2026-11-21.
 - **Handling:** shallow source clone to `sources/nmap-src/` (gitignored). It was not built or run, and the checkout contains no binaries.
 - **Eligibility:** attackers run Nmap, Ncat and Nping on compromised hosts for discovery, brute force and relays. Execution, installation artifacts and the resulting network and authentication effects are observable on the host and on the targets. The analysis covers those effects. Scan-evasion options are described only by their observable consequence.
 
@@ -58,3 +58,11 @@ The 620 scripts declare these categories: safe 350, discovery 310, intrusive 216
 - **Inference:**
   - Script categories are mapped to observable classes, because 620 scripts cannot each have a distinct rule. Per-script target signatures belong to IDS content.
   - Thresholds are detection hypotheses.
+
+## Revision delta 2026-12-15: `80dd68b8d88cbc89e584941e9ba68e57247d2230` to `049fc8a3ff9c36a6830f2edcc17f87bee7e9ae35`
+
+Static analysis only; blobless clone read in scratch, never built or run. 19 commits (2026-11-22 to 2026-12-06), 18 files.
+
+Observed source facts (from diff and commit subjects): the `nselib/ssh2.lua` library gains modern SSH key-exchange algorithm support and `scripts/ssh-hostkey.nse` improves known_hosts matching ([ssh2.lua](https://github.com/nmap/nmap/blob/049fc8a3ff9c36a6830f2edcc17f87bee7e9ae35/nselib/ssh2.lua), [ssh-hostkey.nse](https://github.com/nmap/nmap/blob/049fc8a3ff9c36a6830f2edcc17f87bee7e9ae35/scripts/ssh-hostkey.nse)); `service_scan.cc` keeps an earlier softmatch when a later connection fails ([service_scan.cc](https://github.com/nmap/nmap/blob/049fc8a3ff9c36a6830f2edcc17f87bee7e9ae35/service_scan.cc)); the remaining changes are Lua pcall/lint cleanups (`dicom-slowloris.nse`, `rdp.lua`), format-specifier and comment fixes, route output formatting, one `nmap-service-probes` line and libnetutil/massdns fixes.
+
+Inference (high confidence): no new scan type, option or script category. NM-P05 (service/version detection) and NSE SSH enumeration still produce the same host-observable shape (short connections, protocol probes); SSH KEX algorithm lists offered by the scanner change, so network-side signatures that fingerprint the older Nmap SSH client hello are stale. Host telemetry and the existing rules are unaffected.

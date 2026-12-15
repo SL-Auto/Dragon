@@ -2,7 +2,7 @@ schema_version: 1
 tool_id: ligolo-ng
 name: "Ligolo-ng"
 lifecycle_status: analyzed
-analyzed_revision: "e543732f4be6dc899096ae322ae620bf010bfbfc"
+analyzed_revision: "74c7afced8af76f7a88d2c5732f07b09d9944b47"
 context_entry_points:
   registry: registry/tools.yml
   summary: summaries/ligolo-ng.md
@@ -24,11 +24,11 @@ completion_states:
   secondary_translation: draft_complete
   rule_validation_labels: "7 needs_validation"
 artifact_hashes:
-  registry: c61a023ab0c5d7817c68a54d5d4eb89b93166b2f21315be82fea72122310fc15
-  coverage: c5c76fd78eb8b64f7e2732f667be5556ca911e531047b11da04f106589f7c696
-  report: cf86779698a4ee575cde0573d52c28434f83be9c73785df88165b4314c9c1f2f
-  telemetry: d04468ce7501718a2fe4e2f1cea773a47110ff38842b0b68c39f9eaba8040c47
-  detection_review: eea038f3d08dcd525f55439cfbddb2ef8f5277f3633f4b82aa99019d3b292fc4
+  registry: 50ee311f159ce575edf6b1b67b2be1fd688c3d3d5f4ca2736686d458ccd208e0
+  coverage: 3c7489f79099b907464ce242fbbf93c03333c98784f3a5ca559727a15c7ed4fe
+  report: 43665b0127af35632b73351644ded02611dc6e790474addf303cb0c1db46cf1f
+  telemetry: f12a53cbbd9fdb9d98ff36053f263d9dfe42bcdc9c8954c9b58abb6ba18122c0
+  detection_review: d1f9cd3abbab87d9d1186d3c6e61e1696bdfebf6878999d479519b9a003c4deb
   translation_review: c6db50e9bdbc98541c6591ddcee48b3c09a8c564d88a9ebfed9be28b6870c46a
 rules:
   - { name: ligolo_agent_command_line_trust_flags, severity: high, procedures: "LG-P01,LG-P09", dependency: dependencies/ligolo-ng/ligolo_agent_command_line_trust_flags.yml, canonical_sha256: 5eeab19c362dcb45dabfdd0862ab9220b2a472b145e90f54ed2a78ec7814dd2c }

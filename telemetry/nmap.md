@@ -1,6 +1,6 @@
 # Nmap telemetry requirements
 
-Scope: Nmap, Ncat and Nping executed on a monitored or compromised host, plus their network and authentication effects on targets, at revision `80dd68b8d88cbc89e584941e9ba68e57247d2230`.
+Scope: Nmap, Ncat and Nping executed on a monitored or compromised host, plus their network and authentication effects on targets, at revision `049fc8a3ff9c36a6830f2edcc17f87bee7e9ae35`.
 
 ## Consolidated collection plan
 

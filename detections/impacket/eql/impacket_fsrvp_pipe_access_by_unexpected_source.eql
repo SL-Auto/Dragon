@@ -1,0 +1,14 @@
+// source_yaral: detections/impacket/yaral/impacket_fsrvp_pipe_access_by_unexpected_source.yaral
+// translation_status: experimental_needs_backend_mapping_and_validation
+// fidelity: partial
+// rule_name: impacket_fsrvp_pipe_access_by_unexpected_source
+// severity: low
+// procedure_ids: IMP-25
+// description: Detects remote access to the FssagentRpc named pipe over IPC$ without requiring a shadow copy to be created, covering MS-FSRVP calls such as path-support probes that cause the target to authenticate outward or enumerate shadow-copy state
+// log_source_prerequisites: Windows Security 5145 detailed file share auditing including IPC$ relative target names
+// false_positives: Backup and snapshot orchestration, storage management consoles, and vulnerability scanners that probe RPC pipes
+// references: reports/impacket/source-analysis.md, reviews/impacket/detection-review.md
+// assumptions_and_gaps: Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend.
+// schema_profile: schemas/elastic-ecs.yml
+// ECS assumption: event.code carries product IDs and event.action carries normalized event types.
+any where event.code in ("5145") or event.action in ("5145")

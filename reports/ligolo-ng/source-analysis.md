@@ -9,11 +9,11 @@ authority: reference
 
 ## Scope and safety
 
-- **Revision:** static analysis of official revision `e543732f4be6dc899096ae322ae620bf010bfbfc` (tag `v0.9.2`, committed 2026-09-25) from <https://github.com/nicocha30/ligolo-ng>, accessed 2026-11-21.
+- **Revision:** static analysis of official revision `74c7afced8af76f7a88d2c5732f07b09d9944b47` (tag `v0.9.2`, committed 2026-09-25) from <https://github.com/nicocha30/ligolo-ng>, accessed 2026-11-21.
 - **Handling:** the source was cloned to `sources/ligolo-ng-src/` (gitignored). It was not built or run, and the checkout contains no binaries. Citations below use the pinned revision.
 - **Eligibility:** Ligolo-ng has two components.
   - The **agent** (`cmd/agent`, `pkg/agent`, `pkg/relay`, plus shared `pkg/protocol`, `pkg/utils`, `pkg/tlsutils`) executes on the compromised host. It is in scope.
-  - The **proxy** (`cmd/proxy`, `pkg/proxy`, `pkg/controller`, `web/`) runs on operator infrastructure, where it creates a TUN interface, runs a userland network stack and hosts the console and web UI. It is out of scope. It was read only to interpret which agent requests it sends ([`pkg/proxy/netstack/handlers.go` L60, L206-214](https://github.com/nicocha30/ligolo-ng/blob/e543732f4be6dc899096ae322ae620bf010bfbfc/pkg/proxy/netstack/handlers.go#L60), [`pkg/proxy/listeners.go` L52](https://github.com/nicocha30/ligolo-ng/blob/e543732f4be6dc899096ae322ae620bf010bfbfc/pkg/proxy/listeners.go#L52)). No proxy-side procedure or detection is produced.
+  - The **proxy** (`cmd/proxy`, `pkg/proxy`, `pkg/controller`, `web/`) runs on operator infrastructure, where it creates a TUN interface, runs a userland network stack and hosts the console and web UI. It is out of scope. It was read only to interpret which agent requests it sends ([`pkg/proxy/netstack/handlers.go` L60, L206-214](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/pkg/proxy/netstack/handlers.go#L60), [`pkg/proxy/listeners.go` L52](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/pkg/proxy/listeners.go#L52)). No proxy-side procedure or detection is produced.
 
 ## Completeness inventory
 
@@ -31,14 +31,14 @@ authority: reference
 | `cmd/proxy`, `pkg/proxy`, `pkg/controller`, `web/` | 4,000+ | Operator proxy, TUN, console, web UI | Excluded (attacker infrastructure) |
 | `*_test.go`, `doc/`, `Makefile` | n/a | Tests, documentation and build | Excluded (non-deployed) |
 
-The agent answers exactly the request types in [`pkg/protocol/packets.go` L30-46](https://github.com/nicocha30/ligolo-ng/blob/e543732f4be6dc899096ae322ae620bf010bfbfc/pkg/protocol/packets.go#L30-L46):
+The agent answers exactly the request types in [`pkg/protocol/packets.go` L30-46](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/pkg/protocol/packets.go#L30-L46):
 - info
 - connect
 - host ping
 - listener start, bind, sock and close
 - agent kill
 
-Each is dispatched in [`HandleConn`, `handler.go` L102-381](https://github.com/nicocha30/ligolo-ng/blob/e543732f4be6dc899096ae322ae620bf010bfbfc/pkg/agent/handler.go#L102-L381). Every branch is mapped to a procedure below.
+Each is dispatched in [`HandleConn`, `handler.go` L102-381](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/pkg/agent/handler.go#L102-L381). Every branch is mapped to a procedure below.
 
 ## Procedure analysis
 
@@ -56,19 +56,19 @@ Each is dispatched in [`HandleConn`, `handler.go` L102-381](https://github.com/n
 
 ## Evidence
 
-- [Agent flags, defaults and User-Agent, `main.go` L52-63](https://github.com/nicocha30/ligolo-ng/blob/e543732f4be6dc899096ae322ae620bf010bfbfc/cmd/agent/main.go#L52-L63)
-- [Connect loop, retry and reconnect, `main.go` L123-216](https://github.com/nicocha30/ligolo-ng/blob/e543732f4be6dc899096ae322ae620bf010bfbfc/cmd/agent/main.go#L123-L216)
-- [SOCKS5 upstream dial, `main.go` L220-229](https://github.com/nicocha30/ligolo-ng/blob/e543732f4be6dc899096ae322ae620bf010bfbfc/cmd/agent/main.go#L220-L229)
-- [yamux session and keepalive, `main.go` L232-254](https://github.com/nicocha30/ligolo-ng/blob/e543732f4be6dc899096ae322ae620bf010bfbfc/cmd/agent/main.go#L232-L254)
-- [Bind mode with self-signed certificate, `main.go` L256-287](https://github.com/nicocha30/ligolo-ng/blob/e543732f4be6dc899096ae322ae620bf010bfbfc/cmd/agent/main.go#L256-L287)
-- [WebSocket transport and HTTP proxy, `main.go` L290-354](https://github.com/nicocha30/ligolo-ng/blob/e543732f4be6dc899096ae322ae620bf010bfbfc/cmd/agent/main.go#L290-L354)
-- [Connect request handling, `handler.go` L112-165](https://github.com/nicocha30/ligolo-ng/blob/e543732f4be6dc899096ae322ae620bf010bfbfc/pkg/agent/handler.go#L112-L165)
-- [Ping request, `handler.go` L166-175](https://github.com/nicocha30/ligolo-ng/blob/e543732f4be6dc899096ae322ae620bf010bfbfc/pkg/agent/handler.go#L166-L175), and [raw ICMP and `ping` child process, `pinger.go` L29-89](https://github.com/nicocha30/ligolo-ng/blob/e543732f4be6dc899096ae322ae620bf010bfbfc/pkg/agent/smartping/pinger.go#L29-L89)
-- [Host info reply, `handler.go` L176-205](https://github.com/nicocha30/ligolo-ng/blob/e543732f4be6dc899096ae322ae620bf010bfbfc/pkg/agent/handler.go#L176-L205)
-- [Listener start, bind, sock and close, `handler.go` L206-375](https://github.com/nicocha30/ligolo-ng/blob/e543732f4be6dc899096ae322ae620bf010bfbfc/pkg/agent/handler.go#L206-L375)
-- [Agent kill, `handler.go` L377-378](https://github.com/nicocha30/ligolo-ng/blob/e543732f4be6dc899096ae322ae620bf010bfbfc/pkg/agent/handler.go#L377-L378)
-- [Relays, `relay.go` L50-287](https://github.com/nicocha30/ligolo-ng/blob/e543732f4be6dc899096ae322ae620bf010bfbfc/pkg/relay/relay.go#L50-L287)
-- [Loopback "magic IP" rewrite (proxy, read for interpretation only), `handlers.go` L206-214](https://github.com/nicocha30/ligolo-ng/blob/e543732f4be6dc899096ae322ae620bf010bfbfc/pkg/proxy/netstack/handlers.go#L206-L214)
+- [Agent flags, defaults and User-Agent, `main.go` L52-63](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/cmd/agent/main.go#L52-L63)
+- [Connect loop, retry and reconnect, `main.go` L123-216](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/cmd/agent/main.go#L123-L216)
+- [SOCKS5 upstream dial, `main.go` L220-229](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/cmd/agent/main.go#L220-L229)
+- [yamux session and keepalive, `main.go` L232-254](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/cmd/agent/main.go#L232-L254)
+- [Bind mode with self-signed certificate, `main.go` L256-287](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/cmd/agent/main.go#L256-L287)
+- [WebSocket transport and HTTP proxy, `main.go` L290-354](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/cmd/agent/main.go#L290-L354)
+- [Connect request handling, `handler.go` L112-165](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/pkg/agent/handler.go#L112-L165)
+- [Ping request, `handler.go` L166-175](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/pkg/agent/handler.go#L166-L175), and [raw ICMP and `ping` child process, `pinger.go` L29-89](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/pkg/agent/smartping/pinger.go#L29-L89)
+- [Host info reply, `handler.go` L176-205](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/pkg/agent/handler.go#L176-L205)
+- [Listener start, bind, sock and close, `handler.go` L206-375](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/pkg/agent/handler.go#L206-L375)
+- [Agent kill, `handler.go` L377-378](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/pkg/agent/handler.go#L377-L378)
+- [Relays, `relay.go` L50-287](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/pkg/relay/relay.go#L50-L287)
+- [Loopback "magic IP" rewrite (proxy, read for interpretation only), `handlers.go` L206-214](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/pkg/proxy/netstack/handlers.go#L206-L214)
 
 ## Observed facts versus inference
 
@@ -76,3 +76,11 @@ Each is dispatched in [`HandleConn`, `handler.go` L102-381](https://github.com/n
 - **Inference (medium confidence):**
   - On Windows, Go's `exec.Command("ping", ...)` produces a command line beginning with the bare name `ping` followed by the arguments as written. Detection logic tolerates a full path.
   - Scans routed through the proxy's network stack reach the agent as individual connect requests. This is supported by the connect-request design, but per-scan volume depends on proxy behavior not analyzed here.
+
+## Revision delta 2026-12-15: `e543732f4be6dc899096ae322ae620bf010bfbfc` to `74c7afced8af76f7a88d2c5732f07b09d9944b47`
+
+Static analysis only; blobless clone read in scratch, never built or run. 2 commits, 5 files.
+
+Observed source facts: agent and proxy TLS configs now prefer the X25519MLKEM768 hybrid key exchange ([postquantum.go](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/pkg/tlsutils/postquantum.go), [agent main.go](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/cmd/agent/main.go)); the self-signed certificate key moves from ECDSA P-256 to P-384 ([selfcert.go](https://github.com/nicocha30/ligolo-ng/blob/74c7afced8af76f7a88d2c5732f07b09d9944b47/pkg/tlsutils/selfcert.go)).
+
+Inference (high confidence): no command, tunnel behavior, process, file or socket effect changes. Only TLS handshake contents change: larger ClientHello with a post-quantum key share and a different self-signed certificate key type. Any network detection keyed on P-256 self-signed certificates or a JA3/JA4 fingerprint of the older handshake is stale; host-telemetry rules are unaffected.

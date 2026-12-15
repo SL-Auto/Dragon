@@ -1,0 +1,22 @@
+rule impacket_adcs_san_differs_from_requester {
+ meta:
+  author = "Detection Research Agent"
+  description = "Detects an enterprise CA issuing a certificate whose requested subject alternative name UPN local part differs from the requesting account, the issuance-side effect of relaying to the CA with a chosen alternative name"
+  date = "2026-12-15"
+  status = "experimental"
+  severity = "HIGH"
+  severity_rationale = "A certificate that names a different principal than its requester can be used to authenticate as that principal; the identity mismatch is the security effect."
+  procedure_ids = "IMP-21, IMP-24"
+  log_source_prerequisites = "CA Security 4887 with Requester and request Attributes including the SAN extension; Audit Certification Services success enabled"
+  false_positives = "NDES, Intune and SCEP connectors and enrollment agents requesting on behalf of users, and PKI administrators issuing certificates for others"
+  references = "reports/impacket/source-analysis.md, reviews/impacket/detection-review.md"
+  validation_status = "needs_validation"
+  review_status = "reviewed_with_gaps"
+  review_reference = "reviews/impacket/detection-review.md"
+ events:
+  $e.metadata.product_event_type = "4887"
+  $san = strings.to_lower(re.capture($e.additional.fields["Attributes"].value.string_value, `(?i)san:[^\n]*upn=([^@&\s]+)@`))
+  $req = strings.to_lower(re.capture($e.additional.fields["Requester"].value.string_value, `(?i)^(?:[^\\]*\\)?([^\\]+)$`))
+  $san != $req
+ condition: $e
+}

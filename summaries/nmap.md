@@ -3,7 +3,7 @@
 Generated context view. Use the coverage ledger and cited report as authoritative evidence.
 
 - Tool ID: nmap
-- Revision: 80dd68b8d88cbc89e584941e9ba68e57247d2230
+- Revision: 049fc8a3ff9c36a6830f2edcc17f87bee7e9ae35
 - Lifecycle: analyzed
 - Full evidence: reports/nmap/source-analysis.md
 - Coverage ledger: coverage/nmap.yml

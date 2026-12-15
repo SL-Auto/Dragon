@@ -2,7 +2,7 @@ schema_version: 1
 tool_id: nmap
 name: "Nmap"
 lifecycle_status: analyzed
-analyzed_revision: "80dd68b8d88cbc89e584941e9ba68e57247d2230"
+analyzed_revision: "049fc8a3ff9c36a6830f2edcc17f87bee7e9ae35"
 context_entry_points:
   registry: registry/tools.yml
   summary: summaries/nmap.md
@@ -24,11 +24,11 @@ completion_states:
   secondary_translation: draft_complete
   rule_validation_labels: "13 needs_validation"
 artifact_hashes:
-  registry: c61a023ab0c5d7817c68a54d5d4eb89b93166b2f21315be82fea72122310fc15
-  coverage: eac6649594eacf77d66f1a6d4cef684a3c58cf14dcc742e9e71d0073f79b065b
-  report: 4f1ae965765bd9b2a477c46a480fb4f278c64711a775af494d847cee7bec7379
-  telemetry: dd8278742906e3385458ab1043ed62fc50606a993c109aa2cc908f637cacc586
-  detection_review: 9afba875bab1319df057c5da446882df7c5ead3c6cacf24d4ddc88cba07202f4
+  registry: 50ee311f159ce575edf6b1b67b2be1fd688c3d3d5f4ca2736686d458ccd208e0
+  coverage: f4757885b0ace5fea93e540efcad0f75dff90c0b15ca75c26dcea278c5ffc348
+  report: 40a68b5c2c4720199efc59d3479811d56f21e0e67d22833ac43e8f00c81c790e
+  telemetry: bfc198d5499bae521ef0d01a6139439ad7995e60c5b314eee4305dd2b6c16897
+  detection_review: 0836c823cafff916fe7b6e5879dbf9525839b7567d255599dc210550043e21c4
   translation_review: 0d98ced40baf8ded07115be5caf141f0e832216a04da4c3bfe212161c01cd5a8
 rules:
   - { name: ncat_exec_or_broker_grammar, severity: high, procedures: "NM-P15", dependency: dependencies/nmap/ncat_exec_or_broker_grammar.yml, canonical_sha256: 5ca681be1b7e4df59c4736db2863ebf6ebac6110826c7d17a72644fef08bc52b }

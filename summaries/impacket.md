@@ -3,7 +3,7 @@
 Generated context view. Use the coverage ledger and cited report as authoritative evidence.
 
 - Tool ID: impacket
-- Revision: c23b3d55bc846a2460a459437601a94bfd25a269
+- Revision: ae0c07c089fa8fc08aa26c6fbc058fbc322c3582
 - Lifecycle: analyzed
 - Full evidence: reports/impacket/source-analysis.md
 - Coverage ledger: coverage/impacket.yml
@@ -19,7 +19,7 @@ Generated context view. Use the coverage ledger and cited report as authoritativ
 | IMP-07 | account and group change | assessed | detected | impacket_remote_account_or_group_change, impacket_new_machine_account_s4u |
 | IMP-08 | account and system discovery | assessed | detected | impacket_remote_rpc_discovery |
 | IMP-09 | LDAP discovery | assessed | detected | impacket_sensitive_ldap_search |
-| IMP-10 | AD authorization change | assessed | detected | impacket_ad_authorization_change |
+| IMP-10 | AD authorization change | assessed | detected | impacket_ad_authorization_change, impacket_key_credential_link_write |
 | IMP-11 | Kerberos ticket request | assessed | detected | impacket_suspicious_kerberos_requests, impacket_new_machine_account_s4u |
 | IMP-12 | offline Kerberos artifacts | assessed | not_observable |  |
 | IMP-13 | credential and secret retrieval | assessed | detected | impacket_sensitive_file_or_replication_access, impacket_directory_replication_rights_use |
@@ -30,5 +30,10 @@ Generated context view. Use the coverage ledger and cited report as authoritativ
 | IMP-18 | Terminal Services control | assessed | detected | impacket_terminal_services_control, impacket_terminal_services_session_control_by_other_actor |
 | IMP-19 | packet construction and capture | assessed | detected | impacket_packet_capture_or_raw_socket |
 | IMP-20 | local parsing and conversion | assessed | not_observable |  |
-| IMP-21 | authentication relay | assessed | detected | impacket_cross_source_ntlm_relay, impacket_ntlm_relay_with_privileged_effect |
+| IMP-21 | authentication relay | assessed | detected | impacket_cross_source_ntlm_relay, impacket_ntlm_relay_with_privileged_effect, impacket_pkinit_after_certificate_issue |
 | IMP-22 | special exploit and privilege paths | assessed | detected | impacket_privilege_path_effects, impacket_new_machine_account_s4u |
+| IMP-23 | PKINIT certificate Kerberos client | assessed | detected | impacket_pkinit_after_certificate_issue |
+| IMP-24 | CES and ADCS certificate relay and shadow-credential write | assessed | detected | impacket_key_credential_link_write, impacket_pkinit_after_certificate_issue, impacket_adcs_san_differs_from_requester, impacket_cross_source_ntlm_relay |
+| IMP-25 | MS-FSRVP remote shadow copy client | assessed | detected | impacket_fsrvp_shadow_copy_pipe_access, impacket_fsrvp_pipe_access_by_unexpected_source |
+| IMP-26 | MS-CAPR central access policy RPC client | assessed | not_observable |  |
+| IMP-27 | LDAP Schannel client-certificate bind | assessed | not_observable |  |

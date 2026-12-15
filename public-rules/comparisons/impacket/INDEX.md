@@ -1,6 +1,6 @@
-﻿# Impacket public-rule comparison index
+# Impacket public-rule comparison index
 
-All 20 canonical Impacket YARA-L rules have procedure-branch comparisons. Public rules are untrusted comparative evidence. Every proposal block remains an `unvalidated_proposal`. Each comparison's decision trail records whether canonical logic was changed; current decisions are listed below. Rules added later (`impacket_ntlm_relay_with_privileged_effect`, `impacket_terminal_services_session_control_by_other_actor`, `impacket_wmi_activity_operational_class_signal`, `impacket_directory_replication_rights_use`, `impacket_new_machine_account_s4u`) are compared within the comparison whose branch they close.
+Procedure-branch comparisons exist for the listed Impacket YARA-L rules (`impacket_fsrvp_pipe_access_by_unexpected_source` is the adopted output of the FSRVP comparison and has no separate public counterpart). Public rules are untrusted comparative evidence. Every proposal block remains an `unvalidated_proposal`. Each comparison's decision trail records whether canonical logic was changed; current decisions are listed below. Rules added later (`impacket_ntlm_relay_with_privileged_effect`, `impacket_terminal_services_session_control_by_other_actor`, `impacket_wmi_activity_operational_class_signal`, `impacket_directory_replication_rights_use`, `impacket_new_machine_account_s4u`) are compared within the comparison whose branch they close.
 
 | Internal rule | Procedures | Proposal | Decision |
 | --- | --- | --- | --- |
@@ -31,3 +31,7 @@ All 20 canonical Impacket YARA-L rules have procedure-branch comparisons. Public
 - Recurring weaknesses are host-only joins, count-only conditions, missing stable session/object identity, conflated signals, and absent result/cleanup confirmation.
 - Public rules add useful adjacent signals and telemetry-specific branches but frequently have narrower procedure scope or mutable-name assumptions.
 - Adoption requires source and telemetry verification plus the full canonical review and downstream regeneration workflow.
+| [`impacket_key_credential_link_write`](./impacket_key_credential_link_write.md) | `IMP-10, IMP-24` | patch | modify |
+| [`impacket_pkinit_after_certificate_issue`](./impacket_pkinit_after_certificate_issue.md) | `IMP-21, IMP-23, IMP-24` | compensating_rule | modify |
+| [`impacket_fsrvp_shadow_copy_pipe_access`](./impacket_fsrvp_shadow_copy_pipe_access.md) | `IMP-13, IMP-25` | compensating_rule | modify |
+| [`impacket_adcs_san_differs_from_requester`](./impacket_adcs_san_differs_from_requester.md) | `IMP-21, IMP-24` | patch | reject |

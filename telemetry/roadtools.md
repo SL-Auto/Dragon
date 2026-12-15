@@ -1,6 +1,6 @@
 # ROADtools telemetry requirements
 
-Scope: victim-tenant and endpoint records of ROADtools activity at revision `792708365789be4e6f58db65c3f90701159fd0ea`.
+Scope: victim-tenant and endpoint records of ROADtools activity at revision `e8477288dfb344aa82a0215431951339578d01d7`.
 
 ## Consolidated collection plan
 

@@ -9,7 +9,7 @@ authority: reference
 
 ## Scope and safety
 
-- **Revision:** static analysis of official revision `792708365789be4e6f58db65c3f90701159fd0ea` (committed 2026-11-20) from <https://github.com/dirkjanm/ROADtools>, accessed 2026-11-21.
+- **Revision:** static analysis of official revision `e8477288dfb344aa82a0215431951339578d01d7` (committed 2026-11-20) from <https://github.com/dirkjanm/ROADtools>, accessed 2026-11-21.
 - **Handling:** shallow source clone to `sources/roadtools-src/` (gitignored), not built or run; no binaries present.
 - **Eligibility:** `roadtx` and `roadrecon` run either on operator infrastructure with stolen credentials, tokens or device keys, or on a compromised Windows endpoint (`browsercore`, `winhello_assertion`). Their effects are recorded in the victim tenant (Entra sign-in and audit logs, Microsoft Graph activity logs, ADFS and on-premises Kerberos) and on endpoints.
 - **Excluded:**
@@ -61,3 +61,11 @@ Every subcommand registered in `roadtx/roadtools/roadtx/main.py` (40) and `roadr
 - **Inference:**
   - The default HTTP library user agent appears in sign-in logs unless overridden.
   - Thresholds are detection hypotheses.
+
+## Revision delta 2026-12-15: `792708365789be4e6f58db65c3f90701159fd0ea` to `e8477288dfb344aa82a0215431951339578d01d7`
+
+Static analysis only; blobless clone read in scratch, never built or run. 2 commits, 3 files.
+
+Observed source facts: bundled browser user-agent presets move from Chrome/Edge 119 (and older) to 157-158, with new iOS and Firefox presets ([constants.py](https://github.com/dirkjanm/ROADtools/blob/e8477288dfb344aa82a0215431951339578d01d7/roadlib/roadtools/roadlib/constants.py)); the device-registration payload takes OS version and target domain from variables instead of hardcoded values ([deviceauth.py](https://github.com/dirkjanm/ROADtools/blob/e8477288dfb344aa82a0215431951339578d01d7/roadlib/roadtools/roadlib/deviceauth.py)); `roadtx` ACS impersonation token requests add a fixed name-identifier issuer ([main.py](https://github.com/dirkjanm/ROADtools/blob/e8477288dfb344aa82a0215431951339578d01d7/roadtx/roadtools/roadtx/main.py)).
+
+Inference (high confidence): no new procedure. Cloud-side telemetry for the same Entra token, device-registration and ACS flows is unchanged except that the hardcoded device-registration OS version and domain values are no longer a stable indicator, and default user-agent strings are version-bumped.

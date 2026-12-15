@@ -1,0 +1,26 @@
+rule impacket_fsrvp_shadow_copy_pipe_access {
+ meta:
+  author = "Detection Research Agent"
+  description = "Detects remote access to the FssagentRpc named pipe over IPC$ followed by creation of a volume shadow copy on the same host, the target-side shape of an MS-FSRVP remote shadow-copy request"
+  date = "2026-12-15"
+  status = "experimental"
+  severity = "MEDIUM"
+  severity_rationale = "Remote shadow-copy creation exposes locked files such as NTDS.dit or registry hives; the pipe access plus a new shadow copy is specific, but backup software overlaps."
+  procedure_ids = "IMP-13, IMP-25"
+  log_source_prerequisites = "Windows Security 5145 detailed file share auditing including IPC$ relative target names; VSS/System shadow-copy creation event (VSS Application 8222) from the same host"
+  false_positives = "Backup and snapshot orchestration, Hyper-V and SQL VSS requestors, and storage management consoles using the File Server VSS Agent"
+  references = "reports/impacket/source-analysis.md, reviews/impacket/detection-review.md"
+  validation_status = "needs_validation"
+  review_status = "reviewed_with_gaps"
+  review_reference = "reviews/impacket/detection-review.md"
+ events:
+  $pipe.metadata.product_event_type = "5145"
+  $pipe.target.hostname = $host
+  re.regex($pipe.target.resource.name, `(?i)\\IPC\$\\FssagentRpc$`)
+  $pipe.principal.user.userid = $user
+  $vss.metadata.product_event_type = "8222"
+  $vss.target.hostname = $host
+  $pipe.metadata.event_timestamp.seconds < $vss.metadata.event_timestamp.seconds
+ match: $host over 5m
+ condition: $pipe and $vss
+}

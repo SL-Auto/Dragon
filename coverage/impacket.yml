@@ -1,6 +1,6 @@
 schema_version: 1
 tool_id: impacket
-analyzed_revision: c23b3d55bc846a2460a459437601a94bfd25a269
+analyzed_revision: ae0c07c089fa8fc08aa26c6fbc058fbc322c3582
 inventory_method: complete-static-inventory-with-explicit-endpoint-protection-blockers
 inventory_complete: true
 inventory_evidence: [reports/impacket/source-analysis.md]
@@ -22,7 +22,7 @@ procedures:
   - { id: IMP-07, name: account and group change, telemetry_status: assessed, detection_status: detected, detection_rules: [impacket_remote_account_or_group_change, impacket_new_machine_account_s4u] }
   - { id: IMP-08, name: account and system discovery, telemetry_status: assessed, detection_status: detected, detection_rules: [impacket_remote_rpc_discovery] }
   - { id: IMP-09, name: LDAP discovery, telemetry_status: assessed, detection_status: detected, detection_rules: [impacket_sensitive_ldap_search] }
-  - { id: IMP-10, name: AD authorization change, telemetry_status: assessed, detection_status: detected, detection_rules: [impacket_ad_authorization_change] }
+  - { id: IMP-10, name: AD authorization change, telemetry_status: assessed, detection_status: detected, detection_rules: [impacket_ad_authorization_change, impacket_key_credential_link_write] }
   - { id: IMP-11, name: Kerberos ticket request, telemetry_status: assessed, detection_status: detected, detection_rules: [impacket_suspicious_kerberos_requests, impacket_new_machine_account_s4u] }
   - { id: IMP-12, name: offline Kerberos artifacts, telemetry_status: assessed, detection_status: not_observable, detection_rules: [] }
   - { id: IMP-13, name: credential and secret retrieval, telemetry_status: assessed, detection_status: detected, detection_rules: [impacket_sensitive_file_or_replication_access, impacket_directory_replication_rights_use] }
@@ -33,7 +33,12 @@ procedures:
   - { id: IMP-18, name: Terminal Services control, telemetry_status: assessed, detection_status: detected, detection_rules: [impacket_terminal_services_control, impacket_terminal_services_session_control_by_other_actor] }
   - { id: IMP-19, name: packet construction and capture, telemetry_status: assessed, detection_status: detected, detection_rules: [impacket_packet_capture_or_raw_socket] }
   - { id: IMP-20, name: local parsing and conversion, telemetry_status: assessed, detection_status: not_observable, detection_rules: [] }
-  - { id: IMP-21, name: authentication relay, telemetry_status: assessed, detection_status: detected, detection_rules: [impacket_cross_source_ntlm_relay, impacket_ntlm_relay_with_privileged_effect] }
+  - { id: IMP-21, name: authentication relay, telemetry_status: assessed, detection_status: detected, detection_rules: [impacket_cross_source_ntlm_relay, impacket_ntlm_relay_with_privileged_effect, impacket_pkinit_after_certificate_issue] }
   - { id: IMP-22, name: special exploit and privilege paths, telemetry_status: assessed, detection_status: detected, detection_rules: [impacket_privilege_path_effects, impacket_new_machine_account_s4u] }
-completion: { total_procedures: 22, detected: 19, not_observable: 2, blocked_source: 1, unassessed: 0, comprehensive_for_revision: true }
+  - { id: IMP-23, name: PKINIT certificate Kerberos client, telemetry_status: assessed, detection_status: detected, detection_rules: [impacket_pkinit_after_certificate_issue] }
+  - { id: IMP-24, name: CES and ADCS certificate relay and shadow-credential write, telemetry_status: assessed, detection_status: detected, detection_rules: [impacket_key_credential_link_write, impacket_pkinit_after_certificate_issue, impacket_adcs_san_differs_from_requester, impacket_cross_source_ntlm_relay] }
+  - { id: IMP-25, name: MS-FSRVP remote shadow copy client, telemetry_status: assessed, detection_status: detected, detection_rules: [impacket_fsrvp_shadow_copy_pipe_access, impacket_fsrvp_pipe_access_by_unexpected_source] }
+  - { id: IMP-26, name: MS-CAPR central access policy RPC client, telemetry_status: assessed, detection_status: not_observable, detection_rules: [] }
+  - { id: IMP-27, name: LDAP Schannel client-certificate bind, telemetry_status: assessed, detection_status: not_observable, detection_rules: [] }
+completion: { total_procedures: 27, detected: 22, not_observable: 4, blocked_source: 1, unassessed: 0, comprehensive_for_revision: true }
 note_2026-11-21: "Comparison backlog resolution (reviews/impacket/detection-review.md REVIEW-013, REVIEW-014): restored the IMP-13 directory-replication branch lost in the 2026-08-16 split as impacket_directory_replication_rights_use, and added impacket_new_machine_account_s4u for the IMP-07/IMP-11/IMP-22 delegation chain."

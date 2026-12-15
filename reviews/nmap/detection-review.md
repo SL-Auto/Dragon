@@ -97,3 +97,9 @@ Launch-time grammar and binary identity are the strongest host signals. Network 
 - Retain denied and reset flows at network sensors.
 - Baseline approved scanners and administrators.
 - Keep all rules experimental.
+
+### NM-DR-delta-2026-12-15 (`80dd68b` to `049fc8a`)
+
+- `medium`: scanner-side SSH KEX offering changed; no YARA-L rule keys on the SSH client hello or KEX algorithm names (`no_change_needed`). Network-side fingerprints of the older hello are stale.
+- `low`: softmatch-retention and Lua cleanups change scan result fidelity only, not connection shape.
+- Re-review: no rule, translation or comparison changed.

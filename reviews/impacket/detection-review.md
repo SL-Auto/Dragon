@@ -210,3 +210,31 @@ Five `public-rules/comparisons/impacket/*.md` trails still read `deferred_pendin
 - Establish prerequisite dashboards for DC audit, LDAP 1644, WMI, Task Scheduler, RPC/NDR, registry/object SACL, application and EDR coverage.
 - Tune thresholds by asset role and peer group; test concurrent benign activity for accidental joins.
 - Have an authorized analyst independently review endpoint-protection-blocked source without changing controls, then revisit IMP-17 and affected branch accounting.
+
+## 2026-12-15 delta review (`c23b3d5` to `ae0c07c`)
+
+### REVIEW-016 — shadow-credentials write had no rule (existing gap exposed by the delta)
+
+- Severity: `high`. `impacket_ad_authorization_change` matches 5136 only for nTSecurityDescriptor, RBCD and dMSA attributes, so msDS-KeyCredentialLink writes (core of the ntlmrelayx shadow-credentials attack and the new backup/clear option) were not detected. Resolution: new `impacket_key_credential_link_write` (HIGH), kept separate because the signal is the effect itself, unlike the broader authorization rule.
+- Challenge: the writer-prefix exclusion (`MSOL_`, `AAD_`, `SYNC_`) trusts account names, which are mutable; an attacker using a relayed account with such a prefix is missed. Resolution: `accepted_gap`; the prefix list is narrow and each excluded writer should instead be baselined by account SID (compensating signal: 4768 PreAuthType 16 from the target afterward, covered by REVIEW-017).
+- Challenge: value truncation and SACL absence mean no 5136 event; accepted_gap (no compensating event on the DC without the SACL).
+
+### REVIEW-017 — PKINIT after certificate issue join assumptions
+
+- Severity: `medium`. The rule joins CA 4887 and DC 4768 on serial number. Failure modes: serial formatting differs between events (byte order, hex case), older DCs omit certificate fields, and CAs and DCs may be collected with different delays beyond the 10 minute window. A certificate used only after more than 10 minutes (low-and-slow) is missed. Resolution: window left at 10m to bound benign overlap; `accepted_gap` for low-and-slow, documented compensating signal is `impacket_key_credential_link_write` and the relay rules for the issuance side.
+- Challenge: auto-enrolled smart-card and Windows Hello certificates produce the same sequence; severity held at MEDIUM and no benign exclusion was added because exclusions on template name would be mutable.
+
+### REVIEW-018 — FSRVP pipe plus VSS event
+
+- Severity: `medium`. FSRVP requires a File Server VSS Agent service on the target; the pipe may not exist on workstations, so absence of the pipe event is expected there. Joining 5145 and VSS 8222 on host over 5 minutes cannot prove the requestor is the same actor; backup systems also call FSRVP. Resolution: MEDIUM severity, `accepted_gap` for identity continuity (8222 does not carry the remote caller).
+- IMP-26 (CAPR) and IMP-27 (LDAP Schannel) are `not_observable` for the reasons in the report; no rule can distinguish them without opnum-level RPC telemetry.
+
+### Re-review
+
+All three rules use only fields already established elsewhere in this ruleset (5136 attribute labels, 4768 additional fields, 5145 resource name). `impacket_pkinit_after_certificate_issue` was revised once during review: the first draft used a single window without ordering; it now requires issuance before the ticket request. No blocker remains.
+
+### REVIEW-019 — comparison-driven additions (2026-12-15)
+
+- Public Elastic shadow-credentials logic excludes `msDS-Device` object writes (device registration). Verified benign source: WHfB and device registration write the attribute on device objects routinely. Modified `impacket_key_credential_link_write` to exclude that object class; new blind spot recorded (`accepted_gap`: key writes on device objects are not alerted). Re-review: no other change.
+- FSRVP `IsPathSupported` exists in the pinned library (`fsrvp.py`), so a pipe-only branch that never creates a shadow copy is real; `impacket_fsrvp_shadow_copy_pipe_access` cannot see it. New `impacket_fsrvp_pipe_access_by_unexpected_source` (LOW, pipe access only). Challenge: it cannot name an unexpected source without an allowlist, so it is an inventory signal; documented rather than hidden.
+- `--altname` is supported for ADCS relay (not CES) in `examples/ntlmrelayx.py`, so a SAN/requester mismatch branch is real and the PKINIT sequence rule misses it when the certificate is used later. New `impacket_adcs_san_differs_from_requester` (HIGH). Challenges: only UPN SANs are compared (DNS and SID-extension variants are `accepted_gap`); the regex capture assumes the Attributes string layout of the 4887 event; NDES/Intune connectors will fire. Re-review: ordering and exclusions unchanged.

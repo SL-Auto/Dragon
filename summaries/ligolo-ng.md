@@ -3,7 +3,7 @@
 Generated context view. Use the coverage ledger and cited report as authoritative evidence.
 
 - Tool ID: ligolo-ng
-- Revision: e543732f4be6dc899096ae322ae620bf010bfbfc
+- Revision: 74c7afced8af76f7a88d2c5732f07b09d9944b47
 - Lifecycle: analyzed
 - Full evidence: reports/ligolo-ng/source-analysis.md
 - Coverage ledger: coverage/ligolo-ng.yml

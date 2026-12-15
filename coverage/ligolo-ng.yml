@@ -1,6 +1,6 @@
 schema_version: 1
 tool_id: ligolo-ng
-analyzed_revision: e543732f4be6dc899096ae322ae620bf010bfbfc
+analyzed_revision: 74c7afced8af76f7a88d2c5732f07b09d9944b47
 inventory_method: complete agent-side Go package and protocol request-type reconciliation (every HandleConn branch mapped)
 inventory_complete: true
 inventory_evidence: [reports/ligolo-ng/source-analysis.md]

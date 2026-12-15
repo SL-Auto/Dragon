@@ -2,7 +2,7 @@
 
 ## Scope and provenance
 
-- Tool/revision: Fortra Impacket `c23b3d55bc846a2460a459437601a94bfd25a269`
+- Tool/revision: Fortra Impacket `ae0c07c089fa8fc08aa26c6fbc058fbc322c3582`
 - Input: static source in `sources/impacket-src-pinned`; never built or run.
 - Upstream: <https://github.com/fortra/impacket>
 - Analyzed/accessed: 2026-08-15; Detection Research Agent
@@ -15,23 +15,23 @@ This defensive report omits invocation syntax, secrets, and deployment instructi
 
 | ID | Pinned source | Supports |
 |---|---|---|
-| E01 | [project](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/setup.py) | packaged surface |
-| E02 | [smbclient](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/smbclient.py#L31-L101), [attributes](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/attrib.py#L166-L177), [times](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/filetime.py#L87-L110) | SMB file operations |
-| E03 | [psexec](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/psexec.py#L244-L487), [service installer](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/impacket/examples/serviceinstall.py) | service execution |
-| E04 | [atexec](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/atexec.py#L179-L222) | task execution |
-| E05 | [wmiexec](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/wmiexec.py#L73-L123), [wmiquery](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/wmiquery.py#L180-L215) | WMI/DCOM |
-| E06 | [wmipersist](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/wmipersist.py#L90-L160) | WMI persistence |
-| E07 | [addcomputer](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/addcomputer.py#L252-L359), [net](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/net.py#L134-L333) | SAMR account/group operations |
-| E08 | [AD users](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/GetADUsers.py#L81-L145), [delegation](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/findDelegation.py#L120-L220) | LDAP discovery |
-| E09 | [DACL](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/dacledit.py), [RBCD](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/rbcd.py), [owner](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/owneredit.py) | AD authorization changes |
-| E10 | [TGT](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/getTGT.py#L32-L65), [TGS](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/getST.py#L810-L827), [tickets](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/ticketer.py#L345-L390) | Kerberos paths |
-| E11 | [GPP](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/Get-GPPPassword.py#L246-L285), [LAPS](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/GetLAPSPassword.py#L160-L245), [DPAPI](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/dpapidump.py#L75-L240) | secret retrieval |
-| E12 | [registry](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/reg.py#L56-L180), [regsecrets](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/regsecrets.py#L85-L175), [ESE](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/esentutl.py#L45-L155) | registry/database access |
-| E13 | [MSSQL client](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/mssqlclient.py#L30-L90), [TDS](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/impacket/tds.py) | SQL paths |
-| E14 | [RPC dump](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/rpcdump.py#L45-L169), [RPC map](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/rpcmap.py), [architecture](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/getArch.py#L40-L80) | RPC discovery |
-| E15 | [services](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/services.py#L75-L250), [Terminal Services](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/tstool.py#L70-L625) | service/session control |
-| E16 | [SMB server](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/smbserver.py), [Karma SMB](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/karmaSMB.py), [sniff](https://github.com/fortra/impacket/blob/c23b3d55bc846a2460a459437601a94bfd25a269/examples/sniff.py) | listener/packet paths |
-| E17 | [ntlmrelayx tree](https://github.com/fortra/impacket/tree/c23b3d55bc846a2460a459437601a94bfd25a269/impacket/examples/ntlmrelayx) | relay servers, clients, attacks, SOCKS |
+| E01 | [project](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/setup.py) | packaged surface |
+| E02 | [smbclient](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/smbclient.py#L31-L101), [attributes](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/attrib.py#L166-L177), [times](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/filetime.py#L87-L110) | SMB file operations |
+| E03 | [psexec](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/psexec.py#L244-L487), [service installer](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/impacket/examples/serviceinstall.py) | service execution |
+| E04 | [atexec](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/atexec.py#L179-L222) | task execution |
+| E05 | [wmiexec](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/wmiexec.py#L73-L123), [wmiquery](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/wmiquery.py#L180-L215) | WMI/DCOM |
+| E06 | [wmipersist](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/wmipersist.py#L90-L160) | WMI persistence |
+| E07 | [addcomputer](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/addcomputer.py#L252-L359), [net](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/net.py#L134-L333) | SAMR account/group operations |
+| E08 | [AD users](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/GetADUsers.py#L81-L145), [delegation](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/findDelegation.py#L120-L220) | LDAP discovery |
+| E09 | [DACL](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/dacledit.py), [RBCD](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/rbcd.py), [owner](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/owneredit.py) | AD authorization changes |
+| E10 | [TGT](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/getTGT.py#L32-L65), [TGS](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/getST.py#L810-L827), [tickets](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/ticketer.py#L345-L390) | Kerberos paths |
+| E11 | [GPP](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/Get-GPPPassword.py#L246-L285), [LAPS](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/GetLAPSPassword.py#L160-L245), [DPAPI](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/dpapidump.py#L75-L240) | secret retrieval |
+| E12 | [registry](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/reg.py#L56-L180), [regsecrets](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/regsecrets.py#L85-L175), [ESE](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/esentutl.py#L45-L155) | registry/database access |
+| E13 | [MSSQL client](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/mssqlclient.py#L30-L90), [TDS](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/impacket/tds.py) | SQL paths |
+| E14 | [RPC dump](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/rpcdump.py#L45-L169), [RPC map](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/rpcmap.py), [architecture](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/getArch.py#L40-L80) | RPC discovery |
+| E15 | [services](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/services.py#L75-L250), [Terminal Services](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/tstool.py#L70-L625) | service/session control |
+| E16 | [SMB server](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/smbserver.py), [Karma SMB](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/karmaSMB.py), [sniff](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/sniff.py) | listener/packet paths |
+| E17 | [ntlmrelayx tree](https://github.com/fortra/impacket/tree/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/impacket/examples/ntlmrelayx) | relay servers, clients, attacks, SOCKS |
 
 ## Complete shipped-example inventory
 
@@ -102,3 +102,27 @@ Endpoint protection denied: `changepasswd.py`, `dcomexec.py`, `DumpNTLMInfo.py`,
 Excluded after inventory: tests/data, packaging/CI, documentation, logging, constants, structures/codecs and error tables because they independently create no target-side action. Reusable libraries were traced through shipped examples and grouped by observable effect.
 
 Defensive conclusion: Impacket is a protocol toolkit, not one behavior. Reliable coverage needs Windows/DC audit, WMI/Task Scheduler logs, EDR process/file/registry/pipe telemetry, network/RPC visibility and directory/SQL/application audit. Tool attribution requires correlated authentication origin and effects. Telemetry and YARA-L mappings remain hypotheses until replayed against authorized representative data; no derived rule is production-ready.
+
+## Revision delta 2026-12-15: `c23b3d55bc846a2460a459437601a94bfd25a269` to `ae0c07c089fa8fc08aa26c6fbc058fbc322c3582`
+
+Static analysis only; a blobless clone was read in a scratch directory, never built or run, no binaries retained. 80 commits (2026-08-19 to 2026-12-09), 221 files; 71 are tests (excluded, no independent target-side procedure). Unlike the earlier pass, the example scripts were readable this time.
+
+Observed source facts:
+
+- **PKINIT client** (new `impacket/krb5/pkinit.py`, used by `getTGT.py` and `kerberosv5.py`): certificate-based AS-REQ per RFC 4556 with DH or ECDH ([pkinit.py](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/impacket/krb5/pkinit.py), [getTGT.py](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/examples/getTGT.py)).
+- **CES relay** (new `cesattack.py`, `ntlmrelayx --adcs-ces`): relays NTLM to the Certificate Enrollment Service HTTP endpoint to obtain a certificate ([cesattack.py](https://github.com/fortra/impacket/blob/ae0c07c089fa8fc08aa26c6fbc058fbc322c3582/impacket/examples/ntlmrelayx/attacks/httpattacks/cesattack.py)).
+- **Shadow credentials** improvements and a backup/clear option for `msDS-KeyCredentialLink` in the ntlmrelayx LDAP attack (commits d6a862f8, ce5e948a).
+- **MS-FSRVP** client (new `dcerpc/v5/fsrvp.py`, commit 505d39ec): library implementation of the File Server VSS Agent protocol over the `FssagentRpc` pipe; no example script calls it.
+- **MS-CAPR** client (new `dcerpc/v5/capr.py`): library only, carried over lsarpc.
+- **ntlmrelayx**: SMB and LDAP signing bypass via cross-user re-authentication (c8c1054b); LSA dump added to the SMB attack (1875828d); LDAP Schannel client-certificate bind (b9e6e0fa).
+- Other changes (secretsdump trust-key handling, NEGOEX, SMB3 AES-128-GCM, ESE and registry parser fixes, smbclient rget path-traversal fix, IP/DNS/BOOTP parser fixes, PAC claims parsing in describeTicket) alter protocol or parsing detail of already-inventoried procedures IMP-01, IMP-11, IMP-12, IMP-13, IMP-20, IMP-21 without a new host-visible operation.
+
+New procedure inventory:
+
+| ID | Procedure | Ordered behavior | Telemetry | ATT&CK | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| IMP-23 | PKINIT certificate Kerberos client | Load certificate and key, build PA-PK-AS-REQ, receive TGT, optionally decrypt PAC credentials for the NT hash | DC 4768 PreAuthType 16 with certificate serial; no endpoint effect on the target | T1649, T1558 | High |
+| IMP-24 | CES and ADCS relay, shadow-credential write | Relay NTLM to CA web/CES endpoint to issue a certificate, or write msDS-KeyCredentialLink over relayed LDAP, then authenticate with the credential | CA 4887; DC 5136; DC 4768 PreAuthType 16; relay source rules | T1649, T1556, T1557.001 | High |
+| IMP-25 | MS-FSRVP remote shadow copy client | Connect to FssagentRpc over IPC$, create and expose a shadow copy | Security 5145 IPC$ FssagentRpc; Application VSS 8222 | T1003.003, T1006 | Medium (library-only, no operator command in this revision) |
+| IMP-26 | MS-CAPR client | Policy enumeration over lsarpc | not_observable: same pipe and interface as legitimate LSA RPC; compensating signal is DC RPC audit/ETW | T1087 | Medium |
+| IMP-27 | LDAP Schannel client-certificate bind | TLS client-certificate authenticated LDAP bind | not_observable as distinct: 4624 Schannel logons are identical to legitimate certificate LDAP clients; compensating signal is downstream 5136 | T1078, T1649 | Medium |

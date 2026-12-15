@@ -1,6 +1,6 @@
 schema_version: 1
 tool_id: roadtools
-analyzed_revision: 792708365789be4e6f58db65c3f90701159fd0ea
+analyzed_revision: e8477288dfb344aa82a0215431951339578d01d7
 inventory_method: every roadtx and roadrecon subcommand, the roadlib authentication library and the endpoint helpers mapped to tenant and endpoint effects
 inventory_complete: true
 inventory_evidence: [reports/roadtools/source-analysis.md]

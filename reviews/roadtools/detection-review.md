@@ -111,3 +111,8 @@ The user-agent rules are useful defaults but operator-mutable. No blocker remain
 - Confirm the normalization of sign-in fields (authenticationProtocol, incomingTokenType, appId, resourceId, clientCredentialType) and audit `modifiedProperties`.
 - Enable Graph activity logs and AD FS auditing.
 - Keep all rules experimental.
+
+### RT-DR-delta-2026-12-15 (`7927083` to `e847728`)
+
+- `medium`: default user-agent presets and hardcoded device-registration values changed. Verified by search that no YARA-L rule in `detections/roadtools/yaral/` matches a user-agent version literal or the old hardcoded device values; resolution `no_change_needed`. Anyone matching those literals outside this repository has a stale indicator.
+- Re-review: no rule, translation, or comparison changed.

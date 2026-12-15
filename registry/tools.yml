@@ -76,7 +76,7 @@ tools:
     aliases: []
     category: lateral-movement
     status: analyzed
-    source_code: { availability: public, repository: https://github.com/fortra/impacket, analyzed_revision: c23b3d55bc846a2460a459437601a94bfd25a269 }
+    source_code: { availability: public, repository: https://github.com/fortra/impacket, analyzed_revision: ae0c07c089fa8fc08aa26c6fbc058fbc322c3582 }
     first_seen: unknown
     last_reviewed: 2026-08-15
     evidence: [{ path: RED_TEAM_TOOL_DETECTION_PRIORITIES.md }, { path: reports/impacket/source-analysis.md }, { path: coverage/impacket.yml }, { path: detections/impacket/ }, { path: reviews/impacket/detection-review.md }]
@@ -95,7 +95,7 @@ tools:
     aliases: []
     category: discovery
     status: analyzed
-    source_code: { availability: public, repository: https://github.com/nmap/nmap, analyzed_revision: 80dd68b8d88cbc89e584941e9ba68e57247d2230 }
+    source_code: { availability: public, repository: https://github.com/nmap/nmap, analyzed_revision: 049fc8a3ff9c36a6830f2edcc17f87bee7e9ae35 }
     first_seen: unknown
     last_reviewed: 2026-11-21
     evidence: [{ path: RED_TEAM_TOOL_DETECTION_PRIORITIES.md }, { path: reports/nmap/source-analysis.md }, { path: coverage/nmap.yml }, { path: detections/nmap/ }, { path: reviews/nmap/detection-review.md }, { path: telemetry/nmap.md }, { path: public-rules/comparisons/nmap/ }]
@@ -115,7 +115,7 @@ tools:
     aliases: []
     category: proxy
     status: analyzed
-    source_code: { availability: public, repository: https://github.com/nicocha30/ligolo-ng, analyzed_revision: e543732f4be6dc899096ae322ae620bf010bfbfc }
+    source_code: { availability: public, repository: https://github.com/nicocha30/ligolo-ng, analyzed_revision: 74c7afced8af76f7a88d2c5732f07b09d9944b47 }
     first_seen: unknown
     last_reviewed: 2026-11-21
     evidence: [{ path: RED_TEAM_TOOL_DETECTION_PRIORITIES.md }, { path: reports/ligolo-ng/source-analysis.md }, { path: coverage/ligolo-ng.yml }, { path: detections/ligolo-ng/ }, { path: reviews/ligolo-ng/detection-review.md }, { path: telemetry/ligolo-ng.md }, { path: public-rules/comparisons/ligolo-ng/ }]
@@ -165,7 +165,7 @@ tools:
     aliases: []
     category: cloud-identity
     status: analyzed
-    source_code: { availability: public, repository: https://github.com/dirkjanm/ROADtools, analyzed_revision: 792708365789be4e6f58db65c3f90701159fd0ea }
+    source_code: { availability: public, repository: https://github.com/dirkjanm/ROADtools, analyzed_revision: e8477288dfb344aa82a0215431951339578d01d7 }
     first_seen: unknown
     last_reviewed: 2026-11-21
     evidence: [{ path: RED_TEAM_TOOL_DETECTION_PRIORITIES.md }, { path: reports/roadtools/source-analysis.md }, { path: coverage/roadtools.yml }, { path: detections/roadtools/ }, { path: reviews/roadtools/detection-review.md }, { path: telemetry/roadtools.md }, { path: public-rules/comparisons/roadtools/ }]

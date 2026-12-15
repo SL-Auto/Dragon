@@ -1,6 +1,6 @@
 schema_version: 1
 tool_id: nmap
-analyzed_revision: 80dd68b8d88cbc89e584941e9ba68e57247d2230
+analyzed_revision: 049fc8a3ff9c36a6830f2edcc17f87bee7e9ae35
 inventory_method: option parser, scan engines, service and OS detection, DNS, all 620 NSE scripts by declared category, Ncat, Nping and the Windows installer reconciled to procedures
 inventory_complete: true
 inventory_evidence: [reports/nmap/source-analysis.md]

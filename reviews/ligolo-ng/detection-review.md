@@ -150,3 +150,8 @@ Each has its closest compensating signal recorded in `coverage/ligolo-ng.yml`.
 - Validate with positive, benign, near-threshold, missing-field and filtered-network fixtures; baseline approved scanners, agents and monitoring parents.
 - Implement the three multi-event correlations natively per backend before relying on secondary drafts.
 - Keep all rules experimental; comprehensive source coverage does not imply production validation.
+
+### LG-DR-delta-2026-12-15 (`e543732` to `74c7afc`)
+
+- `medium`: TLS handshake and certificate-key changes only. No YARA-L rule uses TLS fingerprints or certificate key type; resolution `no_change_needed`. Network-side (NDR/JA3/JA4) signatures for the older handshake should be treated as stale; the telemetry boundary is unchanged.
+- Re-review: no rule, translation, or comparison changed.

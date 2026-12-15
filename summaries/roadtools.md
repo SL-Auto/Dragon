@@ -3,7 +3,7 @@
 Generated context view. Use the coverage ledger and cited report as authoritative evidence.
 
 - Tool ID: roadtools
-- Revision: 792708365789be4e6f58db65c3f90701159fd0ea
+- Revision: e8477288dfb344aa82a0215431951339578d01d7
 - Lifecycle: analyzed
 - Full evidence: reports/roadtools/source-analysis.md
 - Coverage ledger: coverage/roadtools.yml
