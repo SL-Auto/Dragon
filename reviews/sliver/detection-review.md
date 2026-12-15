@@ -157,3 +157,12 @@ Thirteen `public-rules/comparisons/sliver/*.md` files had been left with the non
 - Strengthened correlations with host plus PID or account and bounded windows; avoided brittle ordering and broad exclusions.
 - Kept genuinely unavailable signals as `not_observable` with compensation instead of inventing rules.
 - Re-review found no unresolved blocker; residual schema and sensor limitations are accepted experimental gaps pending tenant validation.
+
+### SL-DR-delta-2026-12-15 (`13c2d33` to `3811cd8`)
+
+- `high` (gap found): no existing rule observes in-memory native loading on Linux and macOS. `sliver_process_access_from_network_process` requires a module-load event, but the Reflektor loader maps the image from bytes and never loads a file. New `sliver_unix_anonymous_exec_mapping_from_network_process` (MEDIUM).
+- `high`: the loader enforces write-xor-execute, so rules or public logic keyed on read-write-execute mappings miss it; the new rule keys on an anonymous mapping becoming executable instead.
+- `medium`: JIT runtimes produce the same transition; no exclusion was added because process-name or path exclusions are mutable and would create a false-negative path for a loader running inside a trusted runtime (`accepted_gap`, mitigation is prevalence and asset-role baselining).
+- `medium`: auditd `mprotect` lacks mapping backing, so the rule needs EDR or eBPF telemetry with a backing flag; on auditd-only hosts the procedure is observable only through the compensating egress rules (`accepted_gap`).
+- `medium`: PROC-019 rules do not use a default implant service name (verified by reading the rule bodies), so the new `--service-name` option causes no change. `no_change_needed`.
+- Re-review: no blocker; thresholds are structural (same process, 30 minutes), not numeric.

@@ -1,8 +1,8 @@
-﻿# sliver telemetry requirements
+# sliver telemetry requirements
 
 ## Scope
 
-- Tool revision: `13c2d3344927429cf55f6f7212499087e804bf47`
+- Tool revision: `3811cd819c475ef0f76d080721e9c0129b77e78e`
 - Detection files: 21 one-rule-per-file detections under `detections/sliver/yaral/` (13 original plus 8 compensating rules added while draining the `deferred_pending_rule_improvement_run` public-comparison backlog on 2026-08-16; 3 of the original 13 were also rewritten in place on the same date)
 - Generated/reviewed: 2026-08-15; updated 2026-08-16
 - Status: `complete_for_experimental_rules`
@@ -34,6 +34,7 @@
 | `sliver_relay_to_novel_destination` | PROC-005,PROC-021 | See consolidated plan by event/provider | EDR/firewall inbound-accept and outbound-connect events sharing stable PID, with source and destination IP | signer, prevalence, asset role, approved source/account and maintenance window | Rule cannot match when inbound acceptance (not just listen state) is not separately observable |
 | `sliver_parent_egress_with_spawned_interpreter` | PROC-010 | See consolidated plan by event/provider | Process and network events with parent PID | signer, prevalence, asset role, approved source/account and maintenance window | Rule cannot match or loses causal/contextual strength when required fields are absent |
 | `sliver_process_access_from_network_process` | PROC-011,PROC-012,PROC-015 | See consolidated plan by event/provider | Tenant-verified EDR process access/injection/memory event plus stable PID network telemetry | signer, prevalence, asset role, approved source/account and maintenance window | Rule cannot match or loses causal/contextual strength when required fields are absent |
+| `sliver_unix_anonymous_exec_mapping_from_network_process` | PROC-027 | TEL-001, TEL-003 | EDR/eBPF MEMORY_PROTECTION_CHANGE with new protection and anonymous-backing flag, plus process-attributed outbound NETWORK_CONNECTION | executable path prevalence, signer, JIT-runtime inventory | Auditd mprotect lacks mapping backing, so the rule cannot be expressed on auditd alone (accepted_gap) |
 | `sliver_lsass_access_from_network_process` | PROC-011,PROC-012,PROC-015 | See consolidated plan by event/provider | Tenant-verified process-access event (for example Sysmon 10) with target process path and access mask, plus network telemetry | signer, prevalence, asset role, approved source/account and maintenance window | Rule cannot match when the sensor does not expose an access-mask-equivalent field or does not identify the target process image |
 | `sliver_process_behavior_cluster` | PROC-001 | See consolidated plan by event/provider | Process launch and process network UDM with stable PID | signer, prevalence, asset role, approved source/account and maintenance window | Rule cannot match or loses causal/contextual strength when required fields are absent |
 | `sliver_unsigned_process_novel_egress` | PROC-001 | See consolidated plan by event/provider | Process launch with code-signature verification status, plus network telemetry with destination | signer, prevalence, asset role, approved source/account and maintenance window | Rule cannot match when signature-verification status is not populated; signed implant builds are a known false-negative path and remain covered only by the broader `sliver_process_behavior_cluster` rule |

@@ -2,7 +2,7 @@ schema_version: 1
 tool_id: sliver
 name: "Sliver"
 lifecycle_status: analyzed
-analyzed_revision: "13c2d3344927429cf55f6f7212499087e804bf47"
+analyzed_revision: "3811cd819c475ef0f76d080721e9c0129b77e78e"
 context_entry_points:
   registry: registry/tools.yml
   summary: summaries/sliver.md
@@ -10,25 +10,25 @@ context_entry_points:
   report: reports/sliver/source-analysis.md
   telemetry: telemetry/sliver.md
 counts:
-  procedures: 23
-  canonical_rules: 21
-  spl_translations: 21
-  kql_translations: 21
-  sql_translations: 21
-  eql_translations: 21
-  sigma_translations: 21
+  procedures: 24
+  canonical_rules: 22
+  spl_translations: 22
+  kql_translations: 22
+  sql_translations: 22
+  eql_translations: 22
+  sigma_translations: 22
 completion_states:
   source_analysis: complete
   canonical_detection: complete
   telemetry_reconciliation: complete_for_experimental_rules
   secondary_translation: draft_complete
-  rule_validation_labels: "21 needs_validation"
+  rule_validation_labels: "22 needs_validation"
 artifact_hashes:
-  registry: 700c802857ff559a9a83b3943aae9a5147f0f46c746b854a04d7187a6406b22b
-  coverage: a46212d6c8438bfcf793902356c3f3e069b1231b5ae673e614ee8a90d5cde75d
-  report: 676c5be38b8d8a7dee849ec2e344c2a866eb1672c5c01e946e70f17c63418567
-  telemetry: 42bba4ca3d4ba82927f6e5cd1d6c0966d4bff44817eaef6545429dd34b3f3564
-  detection_review: 592c49aecd39776d55a753057e7df565a8d5de1b903d742e947712c7c7e6a5a1
+  registry: 200f9ab82853cd3ea958a705569a8896db0ee97be4ff52b1d547c7f691466e89
+  coverage: aa30a885c7e271a16e497166b1eb24187d2f64991791b830937514d281d1385b
+  report: 75aa99e0904899ebb9a6dbc9dc7ba0f67b276a4b9673ebf80b078564e77f6e47
+  telemetry: 41f9d35b878739a201233c9fa9a693a52db4ad92715f72978d5752883a58848d
+  detection_review: 78cd2e6a58abf1eeb5887e49ed6feec0b741a76585f6f29f6b368baf59f4186c
   translation_review: 5552116ffd514e5cd5fce98ce9c5269468518cbb89e7ee0a91dee5cccae4cf2a
 rules:
   - { name: sliver_browser_debugging_from_network_process, severity: high, procedures: "PROC-022", dependency: dependencies/sliver/sliver_browser_debugging_from_network_process.yml, canonical_sha256: dfa169a2f07dd73b7fe29205dde93af4c61f6c528542c0798541ad096e775123 }
@@ -51,6 +51,7 @@ rules:
   - { name: sliver_remote_admin_sequence, severity: high, procedures: "PROC-020", dependency: dependencies/sliver/sliver_remote_admin_sequence.yml, canonical_sha256: 7503d39b3be429665f18c8bcb835271654226ef719bce40676d9b9d2e11ad311 }
   - { name: sliver_screen_capture_process_egress, severity: high, procedures: "PROC-014", dependency: dependencies/sliver/sliver_screen_capture_process_egress.yml, canonical_sha256: 8e8443a303e7d6b748bdf89b9f9ccafbadbd78c534efe2c84e8e2999f002dd88 }
   - { name: sliver_self_delete_after_egress, severity: high, procedures: "PROC-002,PROC-026", dependency: dependencies/sliver/sliver_self_delete_after_egress.yml, canonical_sha256: 48672c1d40fe2f51cf8acac07ed0199ae9889c4680bc2af27dc3a246bd140e72 }
+  - { name: sliver_unix_anonymous_exec_mapping_from_network_process, severity: medium, procedures: "PROC-027", dependency: dependencies/sliver/sliver_unix_anonymous_exec_mapping_from_network_process.yml, canonical_sha256: 371d1b3f40118a2d28bda378870d1de006820f83f7070f3e8d52b881edef9896 }
   - { name: sliver_unsigned_process_novel_egress, severity: medium, procedures: "PROC-001", dependency: dependencies/sliver/sliver_unsigned_process_novel_egress.yml, canonical_sha256: d281bf2a8517906a1371d8e9dcde1f90776003ba880b64beaf82cada89b2d6dc }
 unresolved:
   source_blockers: 0

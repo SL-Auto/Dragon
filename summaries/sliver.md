@@ -3,7 +3,7 @@
 Generated context view. Use the coverage ledger and cited report as authoritative evidence.
 
 - Tool ID: sliver
-- Revision: 13c2d3344927429cf55f6f7212499087e804bf47
+- Revision: 3811cd819c475ef0f76d080721e9c0129b77e78e
 - Lifecycle: analyzed
 - Full evidence: reports/sliver/source-analysis.md
 - Coverage ledger: coverage/sliver.yml
@@ -33,3 +33,4 @@ Generated context view. Use the coverage ledger and cited report as authoritativ
 | PROC-021 | tunnels forwards socks | assessed | detected | sliver_listener_with_egress, sliver_relay_to_novel_destination |
 | PROC-022 | browser instrumentation modules | assessed | detected | sliver_browser_debugging_from_network_process |
 | PROC-026 | cleanup teardown | assessed | detected | sliver_cleanup_after_egress |
+| PROC-027 | unix in-memory native extension and BOF loading | assessed | detected | sliver_unix_anonymous_exec_mapping_from_network_process |

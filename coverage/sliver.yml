@@ -1,6 +1,6 @@
 schema_version: 1
 tool_id: sliver
-analyzed_revision: 13c2d3344927429cf55f6f7212499087e804bf47
+analyzed_revision: 3811cd819c475ef0f76d080721e9c0129b77e78e
 inventory_method: complete handler-command-server-platform reconciliation
 inventory_complete: true
 inventory_evidence: [reports/sliver/source-analysis.md]
@@ -34,4 +34,5 @@ procedures:
   - { id: PROC-021, name: tunnels forwards socks, telemetry_status: assessed, detection_status: detected, detection_rules: [sliver_listener_with_egress, sliver_relay_to_novel_destination] }
   - { id: PROC-022, name: browser instrumentation modules, telemetry_status: assessed, detection_status: detected, detection_rules: [sliver_browser_debugging_from_network_process] }
   - { id: PROC-026, name: cleanup teardown, telemetry_status: assessed, detection_status: detected, detection_rules: [sliver_cleanup_after_egress] }
-completion: { total_procedures: 23, detected: 21, not_observable: 2, blocked_source: 0, unassessed: 0, comprehensive_for_revision: true }
+  - { id: PROC-027, name: unix in-memory native extension and BOF loading, telemetry_status: assessed, detection_status: detected, detection_rules: [sliver_unix_anonymous_exec_mapping_from_network_process] }
+completion: { total_procedures: 24, detected: 22, not_observable: 2, blocked_source: 0, unassessed: 0, comprehensive_for_revision: true }

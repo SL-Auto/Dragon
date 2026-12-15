@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: sliver
+rule_name: sliver_unix_anonymous_exec_mapping_from_network_process
+canonical_path: detections/sliver/yaral/sliver_unix_anonymous_exec_mapping_from_network_process.yaral
+canonical_sha256: 371d1b3f40118a2d28bda378870d1de006820f83f7070f3e8d52b881edef9896
+description: "Detects a Linux or macOS process that changes an anonymous private memory mapping to executable and has outbound network connections, the host-visible shape of in-memory native extension, ELF, Mach-O or BOF loading by an implant that maps an image read-write and then flips it to read-execute"
+severity: medium
+procedure_ids: ["PROC-027"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "EDR or eBPF memory-protection-change events that include the new protection and whether the mapping is anonymous or file-backed, plus process-attributed outbound network telemetry with a stable process entity"
+atomic_event_types: ["MEMORY_PROTECTION_CHANGE", "NETWORK_CONNECTION"]
+required_udm_fields: ["additional.fields", "metadata.event_type", "metadata.product_event_type", "network.direction", "principal.hostname", "principal.platform", "principal.process.product_specific_process_id"]
+correlation_window: "30m"
+uses_multi_event_correlation: true
+uses_aggregation: false
+uses_absence_logic: false
+false_positives: "JIT runtimes (browsers, Java, .NET, Node.js, Python with JIT), language plugin hosts, and security or APM agents that generate code in memory"
+references: "reports/sliver/source-analysis.md"
+translations:
+  spl: { path: "detections/sliver/spl/sliver_unix_anonymous_exec_mapping_from_network_process.spl", sha256: 2561e556045c383c2adaf7cd6aeb36ad97085a81715e4776781a8d6d507242d8, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/sliver/kql/sliver_unix_anonymous_exec_mapping_from_network_process.kql", sha256: 807c869d73d88c1d4b2937fb9ddb788364e2cd5a59c710ecb2589be6e389684d, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/sliver/sql/sliver_unix_anonymous_exec_mapping_from_network_process.sql", sha256: 425c438463a21bfb4674ee94a0d4d932353a0b3e0c2421c79bdb0b6b01193e59, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/sliver/eql/sliver_unix_anonymous_exec_mapping_from_network_process.eql", sha256: a0f96a4ff079326c6b48672949e8ef7c0ab6dee027efc25db4042dae467324bb, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/sliver/sigma/sliver_unix_anonymous_exec_mapping_from_network_process.yml", sha256: 7c5ba3466a0a144a28f728a0d757413b1a76f3aeae509639cf746fc9df9f9bb0, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

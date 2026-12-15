@@ -17,6 +17,7 @@ All 14 canonical Sliver rules have threat-detection comparisons. Public rules ar
 | [`sliver_registry_from_network_process`](./sliver_registry_from_network_process.md) | `PROC-018` | patch | modify |
 | [`sliver_remote_admin_sequence`](./sliver_remote_admin_sequence.md) | `PROC-020` | rewrite | modify |
 | [`sliver_screen_capture_process_egress`](./sliver_screen_capture_process_egress.md) | `PROC-014` | patch | reject |
+| [`sliver_unix_anonymous_exec_mapping_from_network_process`](./sliver_unix_anonymous_exec_mapping_from_network_process.md) | `PROC-027` | compensating_rule | reject |
 
 ## Portfolio findings
 

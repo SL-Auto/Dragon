@@ -38,7 +38,7 @@ tools:
     aliases: []
     category: command-and-control
     status: analyzed
-    source_code: { availability: public, repository: https://github.com/BishopFox/sliver, analyzed_revision: 13c2d3344927429cf55f6f7212499087e804bf47 }
+    source_code: { availability: public, repository: https://github.com/BishopFox/sliver, analyzed_revision: 3811cd819c475ef0f76d080721e9c0129b77e78e }
     first_seen: unknown
     last_reviewed: 2026-08-15
     evidence: [{ path: RED_TEAM_TOOL_DETECTION_PRIORITIES.md }, { path: reports/sliver/source-analysis.md }, { path: coverage/sliver.yml }, { path: detections/sliver/ }, { path: reviews/sliver/detection-review.md }]

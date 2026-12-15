@@ -1,0 +1,30 @@
+rule sliver_unix_anonymous_exec_mapping_from_network_process {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects a Linux or macOS process that changes an anonymous private memory mapping to executable and has outbound network connections, the host-visible shape of in-memory native extension, ELF, Mach-O or BOF loading by an implant that maps an image read-write and then flips it to read-execute"
+    date = "2026-12-15"
+    status = "experimental"
+    severity = "MEDIUM"
+    severity_rationale = "Executable transitions of anonymous memory are routine for JIT runtimes, so the signal is moderate on its own; combined with same-process egress it narrows to network-facing processes that load native code from memory."
+    procedure_ids = "PROC-027"
+    log_source_prerequisites = "EDR or eBPF memory-protection-change events that include the new protection and whether the mapping is anonymous or file-backed, plus process-attributed outbound network telemetry with a stable process entity"
+    false_positives = "JIT runtimes (browsers, Java, .NET, Node.js, Python with JIT), language plugin hosts, and security or APM agents that generate code in memory"
+    references = "reports/sliver/source-analysis.md"
+    validation_status = "needs_validation"
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/sliver/detection-review.md"
+  events:
+    $m.metadata.product_event_type = "MEMORY_PROTECTION_CHANGE"
+    $m.principal.platform = /^(LINUX|MAC)$/
+    $m.additional.fields["new_protection"].value.string_value = /X/
+    $m.additional.fields["mapping_backing"].value.string_value = "anonymous"
+    $m.principal.hostname = $host
+    $m.principal.process.product_specific_process_id = $pid
+
+    $n.metadata.event_type = "NETWORK_CONNECTION"
+    $n.network.direction = "OUTBOUND"
+    $n.principal.hostname = $host
+    $n.principal.process.product_specific_process_id = $pid
+  match: $host, $pid over 30m
+  condition: $m and $n
+}
