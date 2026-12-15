@@ -1,6 +1,6 @@
 schema_version: 1
 tool_id: metasploit-framework
-analyzed_revision: fa68d9cca90702cb1ae86dbae72d53d0738f7a12
+analyzed_revision: 0cb61395ce76dbc5e286b20308cb152b308c4571
 inventory_method: victim-side payloads, Meterpreter interfaces, post modules, local exploits and remote and auxiliary target effects inventoried by count and effect class; sparse source checkout without binaries
 inventory_complete: true
 inventory_evidence: [reports/metasploit-framework/source-analysis.md]
@@ -26,4 +26,5 @@ procedures:
   - { id: MSF-P12, name: remote and client-side exploits, telemetry_status: assessed, detection_status: detected, detection_rules: [msf_exploited_parent_spawns_shell, msf_psexec_random_service, msf_scanner_flow_breadth] }
   - { id: MSF-P13, name: auxiliary scanners admin gather dos and fuzzers, telemetry_status: assessed, detection_status: detected, detection_rules: [msf_scanner_flow_breadth, msf_auth_failure_fanout] }
   - { id: MSF-P14, name: auxiliary spoof modules, telemetry_status: assessed, detection_status: detected, detection_rules: [msf_name_resolution_poisoning] }
-completion: { total_procedures: 14, detected: 14, not_observable: 0, blocked_source: 0, unassessed: 0, comprehensive_for_revision: true }
+  - { id: MSF-P15, name: Meterpreter async windowed polling mode, telemetry_status: assessed, detection_status: detected, detection_rules: [msf_low_and_slow_unsigned_egress] }
+completion: { total_procedures: 15, detected: 15, not_observable: 0, blocked_source: 0, unassessed: 0, comprehensive_for_revision: true }

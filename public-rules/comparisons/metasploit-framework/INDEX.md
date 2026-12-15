@@ -28,3 +28,4 @@ No Metasploit-specific public candidate exists for these rules, so they have no 
 | --- | --- | --- | --- | --- |
 | [`msf_getsystem_named_pipe_service`](./msf_getsystem_named_pipe_service.md) | `MSF-P04` | Elastic named pipe impersonation; Splunk cmd echo pipe escalation | new_rule | modify |
 | [`msf_hidden_encoded_powershell`](./msf_hidden_encoded_powershell.md) | `MSF-P02` | Splunk PowerShell load module in Meterpreter | new_rule | modify |
+| [`msf_low_and_slow_unsigned_egress`](./msf_low_and_slow_unsigned_egress.md) | `MSF-P15` | Microsoft Sentinel ASIM beaconing | compensating_rule | reject |

@@ -3,7 +3,7 @@
 Generated context view. Use the coverage ledger and cited report as authoritative evidence.
 
 - Tool ID: metasploit-framework
-- Revision: fa68d9cca90702cb1ae86dbae72d53d0738f7a12
+- Revision: 0cb61395ce76dbc5e286b20308cb152b308c4571
 - Lifecycle: analyzed
 - Full evidence: reports/metasploit-framework/source-analysis.md
 - Coverage ledger: coverage/metasploit-framework.yml
@@ -24,3 +24,4 @@ Generated context view. Use the coverage ledger and cited report as authoritativ
 | MSF-P12 | remote and client-side exploits | assessed | detected | msf_exploited_parent_spawns_shell, msf_psexec_random_service, msf_scanner_flow_breadth |
 | MSF-P13 | auxiliary scanners admin gather dos and fuzzers | assessed | detected | msf_scanner_flow_breadth, msf_auth_failure_fanout |
 | MSF-P14 | auxiliary spoof modules | assessed | detected | msf_name_resolution_poisoning |
+| MSF-P15 | Meterpreter async windowed polling mode | assessed | detected | msf_low_and_slow_unsigned_egress |

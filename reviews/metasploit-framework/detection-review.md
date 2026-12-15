@@ -102,3 +102,10 @@ The behavioral rules (migration to egress, LSASS access, pivots, interpreter chi
 - Enable script-block logging, Sysmon Event ID 8 and service auditing.
 - Baseline approved scanners and automation.
 - Keep all rules experimental.
+
+### MSF-DR-delta-2026-12-15 (`fa68d9c` to `0cb6139`)
+
+- `high` (gap found): `msf_recurrent_unsigned_egress` requires five connections in four distinct minutes within one hour, so async polling with long intervals, jitter and work-hour windows falls outside it. New `msf_low_and_slow_unsigned_egress` (LOW, 24 hour window, six connections across four hours). Challenges: weak signal with broad benign overlap (no exclusions added, signer is the only filter and it is mutable); work-day masks create multi-day silence (`accepted_gap`); PID changes on restart break the join (`accepted_gap`, compensating signal `msf_recurrent_unsigned_egress` on active days); retention below 24 hours disables it.
+- `low`: the new macOS post module falls in the MSF-P09 file-read class; no macOS-specific rule exists, and file-read telemetry on macOS is vendor-dependent (`accepted_gap`).
+- `low`: remote modules add target effects of classes already inventoried; no change.
+- Re-review: no blocker; the new rule reuses the field mapping of the one-hour rule.

@@ -1,6 +1,6 @@
 # Metasploit Framework telemetry requirements
 
-Scope: victim-side effects of Metasploit at revision `fa68d9cca90702cb1ae86dbae72d53d0738f7a12`.
+Scope: victim-side effects of Metasploit at revision `0cb61395ce76dbc5e286b20308cb152b308c4571`.
 
 ## Consolidated collection plan
 
@@ -35,6 +35,7 @@ Scope: victim-side effects of Metasploit at revision `fa68d9cca90702cb1ae86dbae7
 | `msf_psexec_random_service` | MSF-P12 | MSF-TEL | Windows System 7045 and Security 4697 normalized with service name in target.resource.name, display name in additional.fields['displayName'] and image path in target.process.command_line. | allowlists per false positives | Software installers that generate random service names of the same lengths. |
 | `msf_rdp_enable_and_account_add` | MSF-P10 | MSF-TEL | REGISTRY_MODIFICATION (Sysmon Event ID 13) with value name and data; Security 4720 and 4732 with host. | allowlists per false positives | Administrators enabling RDP during server setup. |
 | `msf_recurrent_unsigned_egress` | MSF-P01 | MSF-TEL | Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction, destination IP and port, host and stable process ID; optional signature verification status. | allowlists per false positives | Unsigned updaters and telemetry agents. |
+| `msf_low_and_slow_unsigned_egress` | MSF-P15 | MSF-TEL-04 | Process-attributed NETWORK_CONNECTION with destination, host, stable PID, retained 24 hours | signer, destination prevalence | Retention shorter than 24 hours or PID churn; polling slower than four distinct hours per day is missed (accepted_gap) |
 | `msf_remote_thread_then_target_egress` | MSF-P03 | MSF-TEL | Sysmon Event ID 8 (CreateRemoteThread) with source and target process IDs, plus Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction, destination IP and port, host and stable process ID; optional signature verification status. | allowlists per false positives | Debuggers, accessibility and security tools that inject into processes. |
 | `msf_run_key_script_persistence` | MSF-P10, MSF-P11 | MSF-TEL | REGISTRY_MODIFICATION telemetry (Sysmon Event ID 13) with key, value data and process. | allowlists per false positives | Login scripts and helper scripts installed by software. |
 | `msf_scanner_flow_breadth` | MSF-P12, MSF-P13 | MSF-TEL | NDR, firewall or flow telemetry (NETWORK_CONNECTION or NETWORK_FLOW) with source and destination IP and port. | allowlists per false positives | Approved vulnerability scanners and monitoring. |

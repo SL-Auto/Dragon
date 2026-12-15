@@ -1,0 +1,22 @@
+title: "Detects an unverified process connecting to one destination at least six times across four or more distinct hours within 24 hours, covering long-interval polling such as an async session configured with a long poll interval, jitter and a work-hour window"
+name: msf_low_and_slow_unsigned_egress
+status: experimental
+description: "Detects an unverified process connecting to one destination at least six times across four or more distinct hours within 24 hours, covering long-interval polling such as an async session configured with a long poll interval, jitter and a work-hour window"
+source_yaral: "detections/metasploit-framework/yaral/msf_low_and_slow_unsigned_egress.yaral"
+translation_status: experimental_needs_backend_mapping_and_validation
+fidelity: partial
+schema_profile: schemas/sigma.yml
+assumptions_and_gaps: "Candidate retrieval is translated; canonical entity joins, ordering, windows, and cardinality must be implemented and tested in the target backend."
+references:
+  - "reports/metasploit-framework/source-analysis.md, reviews/metasploit-framework/detection-review.md"
+procedure_ids: "MSF-P15"
+log_source_prerequisites: "Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction, destination IP and port, host and stable process ID retained for at least 24 hours; optional signature verification status."
+logsource:
+  category: generic
+detection:
+  selection_event_type:
+    event.code: ["NETWORK_CONNECTION"]
+  condition: selection_event_type
+falsepositives:
+  - "Unsigned updaters, telemetry and sync agents, monitoring probes and scheduled jobs that keep one long-lived process"
+level: low

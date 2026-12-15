@@ -9,7 +9,7 @@ authority: reference
 
 ## Scope and safety
 
-- **Revision:** static analysis of official revision `fa68d9cca90702cb1ae86dbae72d53d0738f7a12` (committed 2026-11-20) from <https://github.com/rapid7/metasploit-framework>, accessed 2026-11-21.
+- **Revision:** static analysis of official revision `0cb61395ce76dbc5e286b20308cb152b308c4571` (committed 2026-11-20) from <https://github.com/rapid7/metasploit-framework>, accessed 2026-11-21.
 - **Handling:** a blobless sparse checkout of `modules/payloads`, `modules/post`, `modules/exploits/windows/local`, `lib/msf/core/payload`, `lib/msf/core/post`, `lib/msf/core/exploit/local`, `lib/msf/core/exploit/remote/smb/client` and `lib/rex/post/meterpreter/extensions/priv`, in `sources/metasploit-framework-src/` (gitignored).
   - Prebuilt binaries under `data/` were never checked out.
   - Module counts come from the git tree without file contents.
@@ -65,3 +65,20 @@ authority: reference
 - **Inference (medium confidence):**
   - Meterpreter native behaviors are taken from the framework interface and long-standing public documentation, because the C sources live in separate repositories.
   - Procedure grouping by effect class covers modules that cannot each have a distinct rule.
+
+## Revision delta 2026-12-15: `fa68d9cca90702cb1ae86dbae72d53d0738f7a12` to `0cb61395ce76dbc5e286b20308cb152b308c4571`
+
+Static analysis only; a blobless clone was read in a scratch directory, never built or run, no binaries retained. 349 commits (to 2026-12-13). Scope is the victim-side surface already inventoried; the console, RPC and handler infrastructure remain excluded.
+
+Observed source facts:
+
+- **Meterpreter async mode** (new): framework-side commands and TLVs for an async poll interval, jitter, work-hour start and end, a work-day mask, a lease TTL, a target-time query, drain and smart-sync ([packet.rb](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/rex/post/meterpreter/packet.rb), [core_ids.rb](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/rex/post/meterpreter/core_ids.rb), [async_window.rb](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/rex/post/meterpreter/async_window.rb)). The implant side lives in the separately excluded `metasploit-payloads` repository (MSF-DR-01), so the exact native behavior is inferred.
+- One new post module, `modules/post/osx/gather/terminal_save_state.rb`, parses macOS Terminal saved-state files; it is a local file-read and parse (effect class of MSF-P09).
+- 10 new exploit modules and 7 new auxiliary modules (remote HTTP, Linux HTTP, SNMP and similar): remote target-effect classes MSF-P12 and MSF-P13; no new effect class was identified from module names and headers, and individual remote modules are not inventoried one by one in this repository's class-level inventory.
+- Fetch-command changes honor certificate-check options for curl, wget and certutil payload delivery, and stager error-handling fixes; no new host-observable command shape beyond existing fetch payloads (MSF-P02).
+
+Inference (medium confidence): the only new host-visible behavior is C2 timing: long, jittered poll intervals bounded to work hours and days, which falls outside the one-hour recurrence threshold of `msf_recurrent_unsigned_egress`. New procedure MSF-P15.
+
+| ID | Procedure | Ordered behavior | Telemetry | ATT&CK | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| MSF-P15 | Meterpreter async windowed polling | Session polls the handler at a configured interval with jitter, only inside a work-hour and work-day window, optionally with a lease | Process-attributed outbound connections spread across hours; long silence outside the window | T1029, T1071 | Medium (implant behavior inferred from framework protocol) |

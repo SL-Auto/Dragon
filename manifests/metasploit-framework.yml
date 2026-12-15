@@ -2,7 +2,7 @@ schema_version: 1
 tool_id: metasploit-framework
 name: "Metasploit Framework"
 lifecycle_status: analyzed
-analyzed_revision: "fa68d9cca90702cb1ae86dbae72d53d0738f7a12"
+analyzed_revision: "0cb61395ce76dbc5e286b20308cb152b308c4571"
 context_entry_points:
   registry: registry/tools.yml
   summary: summaries/metasploit-framework.md
@@ -10,25 +10,25 @@ context_entry_points:
   report: reports/metasploit-framework/source-analysis.md
   telemetry: telemetry/metasploit-framework.md
 counts:
-  procedures: 14
-  canonical_rules: 20
-  spl_translations: 20
-  kql_translations: 20
-  sql_translations: 20
-  eql_translations: 20
-  sigma_translations: 20
+  procedures: 15
+  canonical_rules: 21
+  spl_translations: 21
+  kql_translations: 21
+  sql_translations: 21
+  eql_translations: 21
+  sigma_translations: 21
 completion_states:
   source_analysis: complete
   canonical_detection: complete
   telemetry_reconciliation: complete_for_experimental_rules
   secondary_translation: draft_complete
-  rule_validation_labels: "20 needs_validation"
+  rule_validation_labels: "21 needs_validation"
 artifact_hashes:
-  registry: 200f9ab82853cd3ea958a705569a8896db0ee97be4ff52b1d547c7f691466e89
-  coverage: 9218367df9b4a43b08f1a09c421225409b6a9d773dc8e90e6366172bd74b33b0
-  report: 805f8858d3ed08fb2f0ebc30ec6c5af4e8911ec9c09402b0bd2d905da1c9a8b2
-  telemetry: 0af12b46d6c221314791f6eed106e1f1f234ba5b48ec7f74d2a2513805c97e27
-  detection_review: e762ab111256a5f1de8d834c521a453a0b85c0c77ae8c5dacc9a4b909a615013
+  registry: e411ebb34bab644a9c0d4d6def8d8762bea523f498f2f2c71e2da1177c7779c0
+  coverage: 764fcf5b4f79ad3f30db12247ac211ca2071eb823cc63d246e14ee1555110d5e
+  report: 428066fb892c404df97dcd02ab650b93b07a0bc3a8a9885e815709fe618b4c6f
+  telemetry: 25ddfe8f83da93ecb0d134c029e05fa0c38b1891200e77ada3f5556fcb6fd72f
+  detection_review: e1e5e76fe6409da45dbee340a350022e7bea69d7d731cd4263ecfe7b654a0681
   translation_review: f12beebcf65539ba577d8914dc1e552a181cdd3fa3d23e8e97d2e6e3059e719d
 rules:
   - { name: msf_auth_failure_fanout, severity: medium, procedures: "MSF-P13", dependency: dependencies/metasploit-framework/msf_auth_failure_fanout.yml, canonical_sha256: 3407d3d04b9c019afab759461a7e7272419454d01689116a04bced2fe4a910e0 }
@@ -38,6 +38,7 @@ rules:
   - { name: msf_getsystem_pipe_echo_process, severity: high, procedures: "MSF-P04", dependency: dependencies/metasploit-framework/msf_getsystem_pipe_echo_process.yml, canonical_sha256: 453076e86b1c8ababb6b7f9378a3ebcc13602f50e932ccb5e8e5d65a51cd7615 }
   - { name: msf_hidden_encoded_powershell, severity: medium, procedures: "MSF-P02", dependency: dependencies/metasploit-framework/msf_hidden_encoded_powershell.yml, canonical_sha256: a86d349298e729620e716811bf709f82147bf9e1502c22c8768194c0eac1a738 }
   - { name: msf_linux_temp_binary_egress, severity: medium, procedures: "MSF-P01", dependency: dependencies/metasploit-framework/msf_linux_temp_binary_egress.yml, canonical_sha256: 253eedf3e710bea4ab5f86042bfb03425399f480a540bde1892ebf6d00461c1a }
+  - { name: msf_low_and_slow_unsigned_egress, severity: low, procedures: "MSF-P15", dependency: dependencies/metasploit-framework/msf_low_and_slow_unsigned_egress.yml, canonical_sha256: aa2dc9354b517f4fbf642ac43b0176745afcf1c49b8c5e0e33eebb215acdd7f0 }
   - { name: msf_lsass_memory_access, severity: high, procedures: "MSF-P04,MSF-P05,MSF-P09", dependency: dependencies/metasploit-framework/msf_lsass_memory_access.yml, canonical_sha256: cf3387cdfd17df663d1149c8bb6f94c0901779554911f5a8c75a5c3dd5459d07 }
   - { name: msf_meterpreter_powershell_extension_classes, severity: high, procedures: "MSF-P03,MSF-P05,MSF-P09", dependency: dependencies/metasploit-framework/msf_meterpreter_powershell_extension_classes.yml, canonical_sha256: 8b1d452e5769ef1d538a72644fe7ece527d03f34ffa09796cd56d95a4a3ed7db }
   - { name: msf_name_resolution_poisoning, severity: medium, procedures: "MSF-P14", dependency: dependencies/metasploit-framework/msf_name_resolution_poisoning.yml, canonical_sha256: f63c465a2ad0f5662e80d5b516152dadd7c1e74e14e841d7a4af36a12245e263 }

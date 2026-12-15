@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: metasploit-framework
+rule_name: msf_low_and_slow_unsigned_egress
+canonical_path: detections/metasploit-framework/yaral/msf_low_and_slow_unsigned_egress.yaral
+canonical_sha256: aa2dc9354b517f4fbf642ac43b0176745afcf1c49b8c5e0e33eebb215acdd7f0
+description: "Detects an unverified process connecting to one destination at least six times across four or more distinct hours within 24 hours, covering long-interval polling such as an async session configured with a long poll interval, jitter and a work-hour window"
+severity: low
+procedure_ids: ["MSF-P15"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction, destination IP and port, host and stable process ID retained for at least 24 hours; optional signature verification status."
+atomic_event_types: ["NETWORK_CONNECTION"]
+required_udm_fields: ["metadata.event_timestamp.seconds", "metadata.event_type", "metadata.id", "network.direction", "principal.hostname", "principal.process.file.signature_info.verification_status", "principal.process.product_specific_process_id", "target.ip"]
+correlation_window: "24h"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Unsigned updaters, telemetry and sync agents, monitoring probes and scheduled jobs that keep one long-lived process"
+references: "reports/metasploit-framework/source-analysis.md, reviews/metasploit-framework/detection-review.md"
+translations:
+  spl: { path: "detections/metasploit-framework/spl/msf_low_and_slow_unsigned_egress.spl", sha256: 695da1883b982cae066e3d0773f30b3976277754ff4f5f295ff35e051333b0aa, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/metasploit-framework/kql/msf_low_and_slow_unsigned_egress.kql", sha256: 2cf4d8822b30745b6a5ca821ecc788589d9204d45bd335d0eebcfbacf5ca1866, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/metasploit-framework/sql/msf_low_and_slow_unsigned_egress.sql", sha256: 0c9cca932a6b9fad44ed820a41a159dbe1a77c364d043741e9d137a606d7e22c, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/metasploit-framework/eql/msf_low_and_slow_unsigned_egress.eql", sha256: e07172ec89524d496ceaa54732637e1d1756fd2472afe47f9298f1438e5e3d2b, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/metasploit-framework/sigma/msf_low_and_slow_unsigned_egress.yml", sha256: ae700bc3612e9d860d1569c7e1f1a6ef83d60a5c7032abaf0ffe8ce765646921, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
