@@ -3,7 +3,7 @@
 Generated context view. Use the coverage ledger and cited report as authoritative evidence.
 
 - Tool ID: chisel
-- Revision: 6d283495b5e3eff76841038d679fcc53a57ba7dd
+- Revision: 5ee6c74d60d96a75afb18bc866eb19327170aeed
 - Lifecycle: analyzed
 - Full evidence: reports/chisel/source-analysis.md
 - Coverage ledger: coverage/chisel.yml

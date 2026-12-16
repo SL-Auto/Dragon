@@ -166,3 +166,7 @@ Thirteen `public-rules/comparisons/sliver/*.md` files had been left with the non
 - `medium`: auditd `mprotect` lacks mapping backing, so the rule needs EDR or eBPF telemetry with a backing flag; on auditd-only hosts the procedure is observable only through the compensating egress rules (`accepted_gap`).
 - `medium`: PROC-019 rules do not use a default implant service name (verified by reading the rule bodies), so the new `--service-name` option causes no change. `no_change_needed`.
 - Re-review: no blocker; thresholds are structural (same process, 30 minutes), not numeric.
+
+### SL-DR-delta-2 (2026-12-16)
+
+- `low`: upstream delta reviewed (see report); no new procedure, rule, telemetry or translation change required. `no_change_needed`.

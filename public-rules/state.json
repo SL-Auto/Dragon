@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
-  "last_refresh_utc": "2026-12-15T07:18:52.5138846Z",
+  "last_refresh_utc": "2026-12-16T07:21:14.1328223Z",
   "sources": {
     "chronicle-community": {
       "commit": "4577100f0b9daa10ec0b306c66803af4f14673cf",
       "snapshot": "snapshots/chronicle-community/4577100f0b9daa10ec0b306c66803af4f14673cf"
     },
     "microsoft-sentinel": {
-      "commit": "85acd79b4f3790a877de83db8ffde06e7452e981",
-      "snapshot": "snapshots/microsoft-sentinel/85acd79b4f3790a877de83db8ffde06e7452e981"
+      "commit": "4527c29cac5b046e65cf649d209b0e10044aabf4",
+      "snapshot": "snapshots/microsoft-sentinel/4527c29cac5b046e65cf649d209b0e10044aabf4"
     },
     "elastic-security": {
-      "commit": "e80a9c7b9a57ba10f165ed15608933ad91e7b2cc",
-      "snapshot": "snapshots/elastic-security/e80a9c7b9a57ba10f165ed15608933ad91e7b2cc"
+      "commit": "292c7ba00d69ff5e3e6f482f55d9f827f9a0efb7",
+      "snapshot": "snapshots/elastic-security/292c7ba00d69ff5e3e6f482f55d9f827f9a0efb7"
     },
     "splunk-security-content": {
-      "commit": "1072fd2adbe38e732ebe8d4d88e61f119685270f",
-      "snapshot": "snapshots/splunk-security-content/1072fd2adbe38e732ebe8d4d88e61f119685270f"
+      "commit": "7cb440e3c6a5184a4586221706d29252b53f3ae8",
+      "snapshot": "snapshots/splunk-security-content/7cb440e3c6a5184a4586221706d29252b53f3ae8"
     }
   }
 }

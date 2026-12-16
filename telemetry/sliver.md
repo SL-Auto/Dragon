@@ -2,7 +2,7 @@
 
 ## Scope
 
-- Tool revision: `3811cd819c475ef0f76d080721e9c0129b77e78e`
+- Tool revision: `dbcae12bef4b3c2612d23c73e3cedb2b0e27c74d`
 - Detection files: 21 one-rule-per-file detections under `detections/sliver/yaral/` (13 original plus 8 compensating rules added while draining the `deferred_pending_rule_improvement_run` public-comparison backlog on 2026-08-16; 3 of the original 13 were also rewritten in place on the same date)
 - Generated/reviewed: 2026-08-15; updated 2026-08-16
 - Status: `complete_for_experimental_rules`

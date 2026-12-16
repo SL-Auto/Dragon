@@ -82,3 +82,7 @@ Inference (medium confidence): the only new host-visible behavior is C2 timing: 
 | ID | Procedure | Ordered behavior | Telemetry | ATT&CK | Confidence |
 | --- | --- | --- | --- | --- | --- |
 | MSF-P15 | Meterpreter async windowed polling | Session polls the handler at a configured interval with jitter, only inside a work-hour and work-day window, optionally with a lease | Process-attributed outbound connections spread across hours; long silence outside the window | T1029, T1071 | Medium (implant behavior inferred from framework protocol) |
+
+## Revision delta 2026-12-16: `0cb61395ce76dbc5e286b20308cb152b308c4571` to `28f86946d0f7c426c2388eabc6a9395c5cc947ad`
+
+Observed (56 commits): one new remote exploit (`exploits/linux/http/control_web_panel_filemanager2_cmd_exec`, command injection in a web application, existing remote-exploit effect class), three `auxiliary/scanner/garak/*` modules and a plugin (operator-side network probes of LLM services, existing scanner effect class), and parser or robustness fixes in DNS cache, SIP, Kademlia, RMI and Git-LFS helpers. No payload or Meterpreter change. Inference: no new procedure; existing coverage groups these by effect class.

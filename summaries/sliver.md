@@ -3,7 +3,7 @@
 Generated context view. Use the coverage ledger and cited report as authoritative evidence.
 
 - Tool ID: sliver
-- Revision: 3811cd819c475ef0f76d080721e9c0129b77e78e
+- Revision: dbcae12bef4b3c2612d23c73e3cedb2b0e27c74d
 - Lifecycle: analyzed
 - Full evidence: reports/sliver/source-analysis.md
 - Coverage ledger: coverage/sliver.yml

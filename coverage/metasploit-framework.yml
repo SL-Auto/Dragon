@@ -1,6 +1,6 @@
 schema_version: 1
 tool_id: metasploit-framework
-analyzed_revision: 0cb61395ce76dbc5e286b20308cb152b308c4571
+analyzed_revision: 28f86946d0f7c426c2388eabc6a9395c5cc947ad
 inventory_method: victim-side payloads, Meterpreter interfaces, post modules, local exploits and remote and auxiliary target effects inventoried by count and effect class; sparse source checkout without binaries
 inventory_complete: true
 inventory_evidence: [reports/metasploit-framework/source-analysis.md]

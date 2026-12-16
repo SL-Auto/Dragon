@@ -126,3 +126,7 @@ New procedure inventory:
 | IMP-25 | MS-FSRVP remote shadow copy client | Connect to FssagentRpc over IPC$, create and expose a shadow copy | Security 5145 IPC$ FssagentRpc; Application VSS 8222 | T1003.003, T1006 | Medium (library-only, no operator command in this revision) |
 | IMP-26 | MS-CAPR client | Policy enumeration over lsarpc | not_observable: same pipe and interface as legitimate LSA RPC; compensating signal is DC RPC audit/ETW | T1087 | Medium |
 | IMP-27 | LDAP Schannel client-certificate bind | TLS client-certificate authenticated LDAP bind | not_observable as distinct: 4624 Schannel logons are identical to legitimate certificate LDAP clients; compensating signal is downstream 5136 | T1078, T1649 | Medium |
+
+## Revision delta 2026-12-16: `ae0c07c089fa8fc08aa26c6fbc058fbc322c3582` to `c2ba67836323dc2f6ef95665969c413f2d8da182`
+
+Observed (3 commits, 9 files): DCERPC transport error handling (`DCERPCConnectionClosed`, safe `disconnect`, connect-failure wrapping), `RemoteOperations` restore continues when the RemoteRegistry service has running dependents (`ERROR_DEPENDENT_SERVICES_RUNNING`), and an SMB server share-escape fix for directory queries (server-side library hardening). Inference: no new operator command, RPC interface or host-observable effect; IMP-01 to IMP-27 telemetry is unchanged (the dependent-services branch only skips a service stop, so a service-stop event may be absent where it was previously expected).

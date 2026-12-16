@@ -38,7 +38,7 @@ tools:
     aliases: []
     category: command-and-control
     status: analyzed
-    source_code: { availability: public, repository: https://github.com/BishopFox/sliver, analyzed_revision: 3811cd819c475ef0f76d080721e9c0129b77e78e }
+    source_code: { availability: public, repository: https://github.com/BishopFox/sliver, analyzed_revision: dbcae12bef4b3c2612d23c73e3cedb2b0e27c74d }
     first_seen: unknown
     last_reviewed: 2026-08-15
     evidence: [{ path: RED_TEAM_TOOL_DETECTION_PRIORITIES.md }, { path: reports/sliver/source-analysis.md }, { path: coverage/sliver.yml }, { path: detections/sliver/ }, { path: reviews/sliver/detection-review.md }]
@@ -76,7 +76,7 @@ tools:
     aliases: []
     category: lateral-movement
     status: analyzed
-    source_code: { availability: public, repository: https://github.com/fortra/impacket, analyzed_revision: ae0c07c089fa8fc08aa26c6fbc058fbc322c3582 }
+    source_code: { availability: public, repository: https://github.com/fortra/impacket, analyzed_revision: c2ba67836323dc2f6ef95665969c413f2d8da182 }
     first_seen: unknown
     last_reviewed: 2026-08-15
     evidence: [{ path: RED_TEAM_TOOL_DETECTION_PRIORITIES.md }, { path: reports/impacket/source-analysis.md }, { path: coverage/impacket.yml }, { path: detections/impacket/ }, { path: reviews/impacket/detection-review.md }]
@@ -105,7 +105,7 @@ tools:
     aliases: []
     category: proxy
     status: analyzed
-    source_code: { availability: public, repository: https://github.com/jpillora/chisel, analyzed_revision: 6d283495b5e3eff76841038d679fcc53a57ba7dd }
+    source_code: { availability: public, repository: https://github.com/jpillora/chisel, analyzed_revision: 5ee6c74d60d96a75afb18bc866eb19327170aeed }
     first_seen: unknown
     last_reviewed: 2026-08-15
     evidence: [{ path: RED_TEAM_TOOL_DETECTION_PRIORITIES.md }, { path: reports/chisel/source-analysis.md }, { path: coverage/chisel.yml }, { path: detections/chisel/ }, { path: reviews/chisel/detection-review.md }, { path: telemetry/chisel.md }, { path: public-rules/comparisons/chisel/ }]
@@ -195,7 +195,7 @@ tools:
     aliases: [Metasploit]
     category: exploitation-framework
     status: analyzed
-    source_code: { availability: public, repository: https://github.com/rapid7/metasploit-framework, analyzed_revision: 0cb61395ce76dbc5e286b20308cb152b308c4571 }
+    source_code: { availability: public, repository: https://github.com/rapid7/metasploit-framework, analyzed_revision: 28f86946d0f7c426c2388eabc6a9395c5cc947ad }
     first_seen: unknown
     last_reviewed: 2026-11-21
     evidence: [{ path: EMERGING_ATTACKER_TOOLING_2026-08-15.md }, { path: reports/metasploit-framework/source-analysis.md }, { path: coverage/metasploit-framework.yml }, { path: detections/metasploit-framework/ }, { path: reviews/metasploit-framework/detection-review.md }, { path: telemetry/metasploit-framework.md }, { path: public-rules/comparisons/metasploit-framework/ }]

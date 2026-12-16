@@ -76,3 +76,7 @@ rule pacu_guardduty_filter_suppression {
     $e
 }
 ```
+
+## Upstream delta 2026-12-16
+
+- Elastic `defense_evasion_guardduty_detector_deletion` (updated 2026/12/03): Terraform/Pulumi user-agent exclusion removed, 8h alert suppression added. Conclusion unchanged: `different_scope`; our rule has no user-agent exclusion. Decision: **reject** any canonical change; canonical YARA-L unchanged.

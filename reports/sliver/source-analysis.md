@@ -157,3 +157,7 @@ Inference (medium-high confidence): one new host-visible procedure, PROC-027 (in
 | ID | Procedure | Ordered behavior | Telemetry | ATT&CK | Confidence |
 | --- | --- | --- | --- | --- | --- |
 | PROC-027 | Unix in-memory native extension and BOF loading | Receive extension or BOF bytes over C2, map anonymous read-write, relocate, mprotect to read-execute, call entry point, unmap | EDR/eBPF memory-protection change with mapping backing plus same-process egress; auditd mprotect lacks backing | T1620, T1129 | Medium (loader mechanism read statically; telemetry mapping unvalidated) |
+
+## Revision delta 2026-12-16: `3811cd819c475ef0f76d080721e9c0129b77e78e` to `dbcae12bef4b3c2612d23c73e3cedb2b0e27c74d`
+
+Observed (2 commits): server host-metrics sampler and RPC, protobuf service definitions, documentation dependency updates. All changes are in the excluded server, client and documentation trees; no implant path changed. No procedure, rule or telemetry change.

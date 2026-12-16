@@ -123,3 +123,7 @@ rule pacu_instance_userdata_modify_restart {
     $m and $s
 }
 ```
+
+## Upstream delta 2026-12-16
+
+- Elastic `execution_ec2_stop_start_with_user_data_modification` (updated 2026/12/03): Terraform/Ansible/Pulumi user-agent exclusion removed, ES|QL grok variable renamed, 8h suppression added. This corroborates our earlier rejection of spoofable user-agent exclusions. Decision (re-decided): **modify** stands; canonical rule unchanged, hash unchanged.

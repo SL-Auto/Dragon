@@ -122,3 +122,7 @@ rule cloudfox_aws_instance_userdata_bulk_read {
     $e and $instances >= 3
 }
 ```
+
+## Upstream delta 2026-12-16
+
+- Elastic `discovery_ec2_bulk_user_data_enumeration` (updated 2026/12/15): Terraform/cloud-ASN exclusion removed, `source.ip` presence required, 8h suppression by identity, IP and ASN. Decision (re-decided): **reject** any canonical change; our rule counts distinct instances per principal without a user-agent exclusion, and suppression is a backend alerting feature. Canonical YARA-L unchanged.

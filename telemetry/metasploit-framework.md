@@ -1,6 +1,6 @@
 # Metasploit Framework telemetry requirements
 
-Scope: victim-side effects of Metasploit at revision `0cb61395ce76dbc5e286b20308cb152b308c4571`.
+Scope: victim-side effects of Metasploit at revision `28f86946d0f7c426c2388eabc6a9395c5cc947ad`.
 
 ## Consolidated collection plan
 

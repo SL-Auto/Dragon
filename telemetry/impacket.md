@@ -2,7 +2,7 @@
 
 ## Scope
 
-- Tool revision: `ae0c07c089fa8fc08aa26c6fbc058fbc322c3582`
+- Tool revision: `c2ba67836323dc2f6ef95665969c413f2d8da182`
 - Detection files: 23 one-rule-per-file detections under `detections/impacket/yaral/`
 - Generated/reviewed: 2026-08-15
 - Status: `complete_for_experimental_rules`

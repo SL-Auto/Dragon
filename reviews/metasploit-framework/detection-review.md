@@ -109,3 +109,7 @@ The behavioral rules (migration to egress, LSASS access, pivots, interpreter chi
 - `low`: the new macOS post module falls in the MSF-P09 file-read class; no macOS-specific rule exists, and file-read telemetry on macOS is vendor-dependent (`accepted_gap`).
 - `low`: remote modules add target effects of classes already inventoried; no change.
 - Re-review: no blocker; the new rule reuses the field mapping of the one-hour rule.
+
+### MSF-DR-delta-2 (2026-12-16)
+
+- `low`: upstream delta reviewed (see report); no new procedure, rule, telemetry or translation change required. `no_change_needed`.

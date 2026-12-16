@@ -3,7 +3,7 @@
 Generated context view. Use the coverage ledger and cited report as authoritative evidence.
 
 - Tool ID: metasploit-framework
-- Revision: 0cb61395ce76dbc5e286b20308cb152b308c4571
+- Revision: 28f86946d0f7c426c2388eabc6a9395c5cc947ad
 - Lifecycle: analyzed
 - Full evidence: reports/metasploit-framework/source-analysis.md
 - Coverage ledger: coverage/metasploit-framework.yml

@@ -2,7 +2,7 @@ schema_version: 1
 tool_id: sliver
 name: "Sliver"
 lifecycle_status: analyzed
-analyzed_revision: "3811cd819c475ef0f76d080721e9c0129b77e78e"
+analyzed_revision: "dbcae12bef4b3c2612d23c73e3cedb2b0e27c74d"
 context_entry_points:
   registry: registry/tools.yml
   summary: summaries/sliver.md
@@ -24,11 +24,11 @@ completion_states:
   secondary_translation: draft_complete
   rule_validation_labels: "22 needs_validation"
 artifact_hashes:
-  registry: e411ebb34bab644a9c0d4d6def8d8762bea523f498f2f2c71e2da1177c7779c0
-  coverage: aa30a885c7e271a16e497166b1eb24187d2f64991791b830937514d281d1385b
-  report: 75aa99e0904899ebb9a6dbc9dc7ba0f67b276a4b9673ebf80b078564e77f6e47
-  telemetry: 41f9d35b878739a201233c9fa9a693a52db4ad92715f72978d5752883a58848d
-  detection_review: 78cd2e6a58abf1eeb5887e49ed6feec0b741a76585f6f29f6b368baf59f4186c
+  registry: 10c646f3a8939c12300df25517ef39c80e1e323a5386e4637f3ec249c9b6d34b
+  coverage: 6278e68aee76a79e21d0e5f1067e17fa64d7909592a940b88b06735aa2d1aea5
+  report: e22abe06edc4f81fa7210a1c03604b2ce561636739240074d06e76e69c6257b6
+  telemetry: 6fa7590d9f0b39d7c6d4b36ddf09b4d642e173fea1815bdcd94c0fc3ccfa4d22
+  detection_review: f3ae77dd9d84c26fddaaaa8b17304d66c0c65a4837716ee3c9bc4c6a49ba324e
   translation_review: 5552116ffd514e5cd5fce98ce9c5269468518cbb89e7ee0a91dee5cccae4cf2a
 rules:
   - { name: sliver_browser_debugging_from_network_process, severity: high, procedures: "PROC-022", dependency: dependencies/sliver/sliver_browser_debugging_from_network_process.yml, canonical_sha256: dfa169a2f07dd73b7fe29205dde93af4c61f6c528542c0798541ad096e775123 }

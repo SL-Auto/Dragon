@@ -238,3 +238,7 @@ All three rules use only fields already established elsewhere in this ruleset (5
 - Public Elastic shadow-credentials logic excludes `msDS-Device` object writes (device registration). Verified benign source: WHfB and device registration write the attribute on device objects routinely. Modified `impacket_key_credential_link_write` to exclude that object class; new blind spot recorded (`accepted_gap`: key writes on device objects are not alerted). Re-review: no other change.
 - FSRVP `IsPathSupported` exists in the pinned library (`fsrvp.py`), so a pipe-only branch that never creates a shadow copy is real; `impacket_fsrvp_shadow_copy_pipe_access` cannot see it. New `impacket_fsrvp_pipe_access_by_unexpected_source` (LOW, pipe access only). Challenge: it cannot name an unexpected source without an allowlist, so it is an inventory signal; documented rather than hidden.
 - `--altname` is supported for ADCS relay (not CES) in `examples/ntlmrelayx.py`, so a SAN/requester mismatch branch is real and the PKINIT sequence rule misses it when the certificate is used later. New `impacket_adcs_san_differs_from_requester` (HIGH). Challenges: only UPN SANs are compared (DNS and SID-extension variants are `accepted_gap`); the regex capture assumes the Attributes string layout of the 4887 event; NDES/Intune connectors will fire. Re-review: ordering and exclusions unchanged.
+
+### IMP-DR-delta-2 (2026-12-16)
+
+- `low`: upstream delta reviewed (see report); no new procedure, rule, telemetry or translation change required. `no_change_needed`.

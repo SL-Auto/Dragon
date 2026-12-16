@@ -2,7 +2,7 @@ schema_version: 1
 tool_id: chisel
 name: "Chisel"
 lifecycle_status: analyzed
-analyzed_revision: "6d283495b5e3eff76841038d679fcc53a57ba7dd"
+analyzed_revision: "5ee6c74d60d96a75afb18bc866eb19327170aeed"
 context_entry_points:
   registry: registry/tools.yml
   summary: summaries/chisel.md
@@ -24,7 +24,7 @@ completion_states:
   secondary_translation: draft_complete
   rule_validation_labels: "7 needs_validation"
 artifact_hashes:
-  registry: e411ebb34bab644a9c0d4d6def8d8762bea523f498f2f2c71e2da1177c7779c0
+  registry: 10c646f3a8939c12300df25517ef39c80e1e323a5386e4637f3ec249c9b6d34b
   coverage: 8681ef69a9e8048ca99b0b387a6aa168cbb8a2d1d95b6ac0889737d0ff92a9ff
   report: ac0175c6cee31cc456fb49a7c6e48a3250c24490d6a91322119a3a1d5ca2a854
   telemetry: b01f83da47b9de5c04973223b731105229cff53d200c7db85432912cf18324bf

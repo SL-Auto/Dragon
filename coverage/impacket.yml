@@ -1,6 +1,6 @@
 schema_version: 1
 tool_id: impacket
-analyzed_revision: ae0c07c089fa8fc08aa26c6fbc058fbc322c3582
+analyzed_revision: c2ba67836323dc2f6ef95665969c413f2d8da182
 inventory_method: complete-static-inventory-with-explicit-endpoint-protection-blockers
 inventory_complete: true
 inventory_evidence: [reports/impacket/source-analysis.md]

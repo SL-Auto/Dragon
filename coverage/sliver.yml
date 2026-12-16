@@ -1,6 +1,6 @@
 schema_version: 1
 tool_id: sliver
-analyzed_revision: 3811cd819c475ef0f76d080721e9c0129b77e78e
+analyzed_revision: dbcae12bef4b3c2612d23c73e3cedb2b0e27c74d
 inventory_method: complete handler-command-server-platform reconciliation
 inventory_complete: true
 inventory_evidence: [reports/sliver/source-analysis.md]

@@ -3,7 +3,7 @@
 Generated context view. Use the coverage ledger and cited report as authoritative evidence.
 
 - Tool ID: impacket
-- Revision: ae0c07c089fa8fc08aa26c6fbc058fbc322c3582
+- Revision: c2ba67836323dc2f6ef95665969c413f2d8da182
 - Lifecycle: analyzed
 - Full evidence: reports/impacket/source-analysis.md
 - Coverage ledger: coverage/impacket.yml

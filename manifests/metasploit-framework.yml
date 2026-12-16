@@ -2,7 +2,7 @@ schema_version: 1
 tool_id: metasploit-framework
 name: "Metasploit Framework"
 lifecycle_status: analyzed
-analyzed_revision: "0cb61395ce76dbc5e286b20308cb152b308c4571"
+analyzed_revision: "28f86946d0f7c426c2388eabc6a9395c5cc947ad"
 context_entry_points:
   registry: registry/tools.yml
   summary: summaries/metasploit-framework.md
@@ -24,11 +24,11 @@ completion_states:
   secondary_translation: draft_complete
   rule_validation_labels: "21 needs_validation"
 artifact_hashes:
-  registry: e411ebb34bab644a9c0d4d6def8d8762bea523f498f2f2c71e2da1177c7779c0
-  coverage: 764fcf5b4f79ad3f30db12247ac211ca2071eb823cc63d246e14ee1555110d5e
-  report: 428066fb892c404df97dcd02ab650b93b07a0bc3a8a9885e815709fe618b4c6f
-  telemetry: 25ddfe8f83da93ecb0d134c029e05fa0c38b1891200e77ada3f5556fcb6fd72f
-  detection_review: e1e5e76fe6409da45dbee340a350022e7bea69d7d731cd4263ecfe7b654a0681
+  registry: 10c646f3a8939c12300df25517ef39c80e1e323a5386e4637f3ec249c9b6d34b
+  coverage: bc80f09cbdffd6a5d75af2e9828f3f32776b8ca7c4fbffe62b9c9067aceffb80
+  report: 3276c397f5259322dc7f19a9fcbd7b6ed896b65fc3af20c767e715d638b0c2a8
+  telemetry: d1dd52cebe37f38335f0d940a53c519a218b87a6fd7247267ec8d7d87b4e6f9f
+  detection_review: bf373efb08d2ae15cb4c929eb749545a42ce614a7f6e8480e9b836c147949cdc
   translation_review: f12beebcf65539ba577d8914dc1e552a181cdd3fa3d23e8e97d2e6e3059e719d
 rules:
   - { name: msf_auth_failure_fanout, severity: medium, procedures: "MSF-P13", dependency: dependencies/metasploit-framework/msf_auth_failure_fanout.yml, canonical_sha256: 3407d3d04b9c019afab759461a7e7272419454d01689116a04bced2fe4a910e0 }

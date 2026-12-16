@@ -2,7 +2,7 @@ schema_version: 1
 tool_id: impacket
 name: "Impacket"
 lifecycle_status: analyzed
-analyzed_revision: "ae0c07c089fa8fc08aa26c6fbc058fbc322c3582"
+analyzed_revision: "c2ba67836323dc2f6ef95665969c413f2d8da182"
 context_entry_points:
   registry: registry/tools.yml
   summary: summaries/impacket.md
@@ -24,11 +24,11 @@ completion_states:
   secondary_translation: draft_complete
   rule_validation_labels: "30 needs_validation"
 artifact_hashes:
-  registry: e411ebb34bab644a9c0d4d6def8d8762bea523f498f2f2c71e2da1177c7779c0
-  coverage: d30b91242aca048531d1d166302b2072873dabe660d6f61179924d9d01d97861
-  report: f8481e3934dbdd092047068f777271c15f6af9ee3a9ffba9ad9d241aca646fb9
-  telemetry: 36ccad89d509438ef99aac42f0c22cbd1b8d4674e5a947990a39dae09c634c7c
-  detection_review: 1551ef1c684db7bdd2d28edc8b9bd77af164a70222c937488c51c9d6d4c97ad3
+  registry: 10c646f3a8939c12300df25517ef39c80e1e323a5386e4637f3ec249c9b6d34b
+  coverage: daed894413b94daca25ff89aa65e9033a73ffd71d315b73df0743152853d9202
+  report: 1766acbb6703ad74993c4461ab62c05d122fceb7260a15e58699255809f111a4
+  telemetry: d6ba7fc5f81de1c12a77fffdb4cc0caa904376445a3e2ae8965e7d787bdf7309
+  detection_review: 0890bf249eec5b0da3c798aa93517513805c0842cb7b66f4d375a1af4092a219
   translation_review: 5573820d0460db7909e1ffecba97cbcf3e3b0f602b4b0ec4fba5194208786a8e
 rules:
   - { name: impacket_ad_authorization_change, severity: high, procedures: "IMP-10", dependency: dependencies/impacket/impacket_ad_authorization_change.yml, canonical_sha256: 5c1b413e2c46d0d34569d0acbc444d9996860ff220dc8e64158fbb0f5939794b }
