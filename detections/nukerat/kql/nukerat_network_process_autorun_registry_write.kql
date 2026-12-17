@@ -1,0 +1,30 @@
+// source_yaral: detections/nukerat/yaral/nukerat_network_process_autorun_registry_write.yaral
+// translation_status: experimental_needs_backend_mapping_and_validation
+// fidelity: partial
+// rule_name: nukerat_network_process_autorun_registry_write
+// severity: medium
+// procedure_ids: NR-P19
+// description: Detects an unverified or default sacrificial-host process that made outbound connections within 30 minutes writing, creating or deleting a registry value under an autorun, service, logon-script or COM-hijack location, the effect of the NukeRat reg create, reg edit and reg delete commands used for persistence and cleanup.
+// log_source_prerequisites: Sysmon Event ID 12 and 13 (REGISTRY_CREATION, REGISTRY_MODIFICATION, REGISTRY_DELETION) with process image, key path, value name and details, plus process-attributed NETWORK_CONNECTION; Sysmon RegistryEvent rules must include the autorun key classes. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status.
+// false_positives: Unsigned installers, updaters and self-registering line-of-business software. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users.
+// references: reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md
+// schema_profile: schemas/sentinel-asim.yml
+// field_mapping: normalized columns (event_type, direction, hostname, process_id, process_path, target_ip, target_port, process_signed, platform, registry_key); EQL uses ECS equivalents; enrichment columns map from UDM additional.fields / labels of the same name
+// assumptions_and_gaps: Native ordered two-event correlation on hostname, process_id within 30 minutes (first event before second). Process identity must be a stable process entity ID, not a bare PID. Exact per-pair join; KQL suffixes duplicate right-side columns with 1. NormalizedEvents is a placeholder for the tenant table or ASIM parser.
+let window = 30m;
+let first_leg = NormalizedEvents
+    | where TimeGenerated > ago(60m)
+    | where event_type == "NETWORK_CONNECTION"
+    and direction == "OUTBOUND"
+    | project-rename FirstTime = TimeGenerated;
+let second_leg = NormalizedEvents
+    | where TimeGenerated > ago(60m)
+    | where event_type in ("REGISTRY_CREATION", "REGISTRY_MODIFICATION", "REGISTRY_DELETION")
+    and registry_key matches regex @"(?i)\\(CurrentVersion\\(Run|RunOnce|RunOnceEx|RunServices|Policies\\Explorer\\Run)\\|Winlogon\\(Shell|Userinit|Notify)|Image File Execution Options\\[^\\]+\\|Services\\[^\\]+\\(ImagePath|ServiceDll)|Environment\\UserInitMprLogonScript|Windows\\AppInit_DLLs|Active Setup\\Installed Components|Classes\\[^\\]+\\shell\\open\\command|InprocServer32)"
+    and ((platform == "WINDOWS" and tobool(process_signed) == false) or (process_path matches regex @"(?i)\\(rundll32|regsvr32|notepad)\.exe$") or (process_path matches regex @"(?i)^/(tmp|var/tmp|dev/shm|home|Users|var/folders|private/tmp)/"))
+    | project-rename SecondTime = TimeGenerated;
+first_leg
+| join kind=inner second_leg on hostname, process_id
+| where SecondTime between (FirstTime .. FirstTime + window)
+| summarize FirstTime = min(FirstTime), LastTime = max(SecondTime), Pairs = count() by hostname, process_id
+| extend CanonicalRule = "nukerat_network_process_autorun_registry_write"

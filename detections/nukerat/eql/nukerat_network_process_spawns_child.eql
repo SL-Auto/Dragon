@@ -1,0 +1,16 @@
+// source_yaral: detections/nukerat/yaral/nukerat_network_process_spawns_child.yaral
+// translation_status: experimental_needs_backend_mapping_and_validation
+// fidelity: partial
+// rule_name: nukerat_network_process_spawns_child
+// severity: medium
+// procedure_ids: NR-P07
+// description: Detects a process that is unverified, a default sacrificial host or running from a Unix temporary or user-writable path, and that made outbound connections within 15 minutes, launching a command interpreter, system utility or an executable from a user-writable location, the effect of NukeRat shell, powershell, spawn, runas and LOLBIN commands on Windows and shell commands on Linux and macOS.
+// log_source_prerequisites: Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction, destination, host and stable process ID, and process signature verification status; PROCESS_LAUNCH (Sysmon Event ID 1 or Security 4688) with parent process ID, image and command line. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status.
+// false_positives: Unsigned installers, developer tools and build agents that run shell commands after downloading. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users.
+// references: reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md
+// schema_profile: schemas/elastic-ecs.yml
+// field_mapping: normalized columns (event_type, direction, hostname, process_id, process_path, target_ip, target_port, process_signed, platform, parent_process_id, command_line); EQL uses ECS equivalents; enrichment columns map from UDM additional.fields / labels of the same name
+// assumptions_and_gaps: Native EQL sequence with per-event join keys and maxspan=15m. The second leg joins on the parent process ID. Process identity must be a stable process entity ID, not a bare PID.
+sequence with maxspan=15m
+  [any where event.action == "NETWORK_CONNECTION" and network.direction == "OUTBOUND" and ((labels.platform == "WINDOWS" and process.code_signature.trusted == false) or (process.executable regex~ "\\\\(rundll32|regsvr32|notepad)\\.exe$") or (process.executable regex~ "^/(tmp|var/tmp|dev/shm|home|Users|var/folders|private/tmp)/"))] by host.name, process.entity_id
+  [any where event.action == "PROCESS_LAUNCH" and ((process.executable regex~ "(\\\\(cmd|powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32|msbuild|installutil|certutil|bitsadmin|wmic|schtasks|sc|reg|net|net1|nltest|tasklist|ipconfig|systeminfo|whoami|hostname|arp|route|netstat|nslookup|findstr|icacls|takeown|vssadmin|esentutl|forfiles|pcalua|msiexec|odbcconf|cmstp|expand|extrac32|makecab|xcopy|robocopy)\\.exe|/(ba|z|da|k)?sh|/(id|whoami|uname|ps|curl|wget|nc|python3?|perl|osascript))$") or (process.executable regex~ "(\\\\Users\\\\[^\\\\]+\\\\(AppData|Downloads|Desktop|Documents)\\\\|\\\\ProgramData\\\\|\\\\Windows\\\\Temp\\\\|^/tmp/|^/var/tmp/|^/dev/shm/)"))] by host.name, process.parent.entity_id

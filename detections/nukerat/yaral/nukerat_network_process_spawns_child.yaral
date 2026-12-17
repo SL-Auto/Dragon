@@ -1,0 +1,47 @@
+rule nukerat_network_process_spawns_child {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects a process that is unverified, a default sacrificial host or running from a Unix temporary or user-writable path, and that made outbound connections within 15 minutes, launching a command interpreter, system utility or an executable from a user-writable location, the effect of NukeRat shell, powershell, spawn, runas and LOLBIN commands on Windows and shell commands on Linux and macOS."
+    date = "2026-12-17"
+    status = "experimental"
+    severity = "MEDIUM"
+    severity_rationale = "NukeRat executes operator commands as hidden children of the implant process, capturing output through pipes; unsigned network processes spawning interpreters or system utilities are uncommon."
+    procedure_ids = "NR-P07"
+    log_source_prerequisites = "Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction, destination, host and stable process ID, and process signature verification status; PROCESS_LAUNCH (Sysmon Event ID 1 or Security 4688) with parent process ID, image and command line. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status."
+    false_positives = "Unsigned installers, developer tools and build agents that run shell commands after downloading. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+    references = "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay sanitized egress followed by an interpreter child from the same process."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/nukerat/detection-review.md"
+  events:
+    $n.metadata.event_type = "NETWORK_CONNECTION"
+    $n.network.direction = "OUTBOUND"
+    $n.principal.hostname = $host
+    $n.principal.process.product_specific_process_id = $pid
+    (
+      (
+        $n.principal.platform = "WINDOWS" and
+        $n.principal.process.file.signature_info.verification_status != "VERIFIED"
+      ) or
+      re.regex($n.principal.process.file.full_path, `(?i)\\(rundll32|regsvr32|notepad)\.exe$`) or
+      re.regex($n.principal.process.file.full_path, `^/(tmp|var/tmp|dev/shm|home|Users|var/folders|private/tmp)/`)
+    )
+
+    $c.metadata.event_type = "PROCESS_LAUNCH"
+    $c.principal.hostname = $host
+    $c.principal.process.product_specific_process_id = $pid
+    (
+      re.regex($c.target.process.file.full_path, `(?i)(\\(cmd|powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32|msbuild|installutil|certutil|bitsadmin|wmic|schtasks|sc|reg|net|net1|nltest|tasklist|ipconfig|systeminfo|whoami|hostname|arp|route|netstat|nslookup|findstr|icacls|takeown|vssadmin|esentutl|forfiles|pcalua|msiexec|odbcconf|cmstp|expand|extrac32|makecab|xcopy|robocopy)\.exe|/(ba|z|da|k)?sh|/(id|whoami|uname|ps|curl|wget|nc|python3?|perl|osascript))$`) or
+      re.regex($c.target.process.file.full_path, `(?i)(\\Users\\[^\\]+\\(AppData|Downloads|Desktop|Documents)\\|\\ProgramData\\|\\Windows\\Temp\\|^/tmp/|^/var/tmp/|^/dev/shm/)`)
+    )
+
+    $n.metadata.event_timestamp.seconds <= $c.metadata.event_timestamp.seconds
+  match:
+    $host, $pid over 15m
+  outcome:
+    $children = array_distinct($c.target.process.command_line)
+    $parent = array_distinct($n.principal.process.file.full_path)
+  condition:
+    $n and $c
+}

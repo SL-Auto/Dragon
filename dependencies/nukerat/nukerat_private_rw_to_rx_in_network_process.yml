@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: nukerat
+rule_name: nukerat_private_rw_to_rx_in_network_process
+canonical_path: detections/nukerat/yaral/nukerat_private_rw_to_rx_in_network_process.yaral
+canonical_sha256: 8a8fc6e98a89eea60243977262bf3c23692e52f6f5cba22a82408796564b60f5
+description: "Detects an EDR-reported change of private (not image-backed) memory from read-write to executable in an unverified or default sacrificial-host process that made outbound connections within 10 minutes, the effect of NukeRat inline shellcode, .NET assembly, BOF and manual PE mapping."
+severity: medium
+procedure_ids: ["NR-P10", "NR-P11", "NR-P24"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "EDR memory-protection telemetry normalized as product event type MEMORY_PROTECTION or MEMORY_PROTECTION_CHANGE with additional.fields['protection'] (new protection), ['old_protection'] and ['region_type'], plus process-attributed NETWORK_CONNECTION; vendor-specific. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status."
+atomic_event_types: ["NETWORK_CONNECTION"]
+required_udm_fields: ["additional.fields", "metadata.event_timestamp.seconds", "metadata.event_type", "metadata.id", "metadata.product_event_type", "network.direction", "principal.hostname", "principal.platform", "principal.process.file.full_path", "principal.process.file.signature_info.verification_status", "principal.process.product_specific_process_id"]
+correlation_window: "10m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "JIT-compiling runtimes (browsers, .NET, Java, JavaScript engines), packers and self-protecting software. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+references: "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+translations:
+  spl: { path: "detections/nukerat/spl/nukerat_private_rw_to_rx_in_network_process.spl", sha256: 67f7288f2dc28561e6291d46a1b90c230b71bfbd6da39491defb85e4ea3c862c, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/nukerat/kql/nukerat_private_rw_to_rx_in_network_process.kql", sha256: 7d651f9d6cf70df33ebcd7a12fd3b1734bb96ed0e4791f086398a8d90d7b699f, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/nukerat/sql/nukerat_private_rw_to_rx_in_network_process.sql", sha256: 9d9af66ae6c4a7f0ae30fe718fccdd10d803dcf3741097b75a4c5561500ba75e, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/nukerat/eql/nukerat_private_rw_to_rx_in_network_process.eql", sha256: bb5e065a56971342bbb1760efed6673bf8b7d8fbf0f08ac38edf20564ba54036, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/nukerat/sigma/nukerat_private_rw_to_rx_in_network_process.yml", sha256: 2e7ea06766c2841493eda5134e87b4e9aa184c48eb0cdeed8711447c9c8f43a7, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

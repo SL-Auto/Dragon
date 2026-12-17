@@ -1,0 +1,49 @@
+schema_version: 1
+tool_id: nukerat
+name: "NukeRat"
+lifecycle_status: analyzed
+analyzed_revision: "583fe3ca8a8bb8176c125478d1d8b782cfc7111c"
+context_entry_points:
+  registry: registry/tools.yml
+  summary: summaries/nukerat.md
+  coverage: coverage/nukerat.yml
+  report: reports/nukerat/source-analysis.md
+  telemetry: telemetry/nukerat.md
+counts:
+  procedures: 25
+  canonical_rules: 14
+  spl_translations: 14
+  kql_translations: 14
+  sql_translations: 14
+  eql_translations: 14
+  sigma_translations: 14
+completion_states:
+  source_analysis: complete
+  canonical_detection: complete
+  telemetry_reconciliation: complete_for_experimental_rules
+  secondary_translation: draft_complete
+  rule_validation_labels: "14 needs_validation"
+artifact_hashes:
+  registry: 1a182ab2a4f1d5615d4a358729c1d4aec4a023a932c35c7455aae2fffdba2f91
+  coverage: 144f63af7da901cf213e2bcdad104c935ff5df0a115c6108c0ee15f98158c1c4
+  report: 03c71fc2dfa23b93701c3c2cb2c4817edffa7ff22ccf3acdd407f1f87a71f4bd
+  telemetry: 8f4431de85adad008efbbd03d7755bad45fca01dc15c228af3ac44a02da31fb4
+  detection_review: a48a6f2f82f40d5520a89a219f7c451ca34d841f5f26de61d7218ad2bdf946dc
+  translation_review: 3f4548f3a1a07d60dc1904b53ef9d1df2585f89233aba2cc14913892beb7f24e
+rules:
+  - { name: nukerat_icmluautil_com_elevation_child, severity: high, procedures: "NR-P09", dependency: dependencies/nukerat/nukerat_icmluautil_com_elevation_child.yml, canonical_sha256: 0e0524657ec0ceea92311d227a150550f208812928cd9c6394c47f2d7fb8ff21 }
+  - { name: nukerat_internal_fanout_from_network_process, severity: medium, procedures: "NR-P05", dependency: dependencies/nukerat/nukerat_internal_fanout_from_network_process.yml, canonical_sha256: 8b317e7616e1d3fa3e682c6809092caee0273c3c06d2ad6fb7d4fe79383ffd52 }
+  - { name: nukerat_named_pipe_server_with_network_peer, severity: high, procedures: "NR-P03", dependency: dependencies/nukerat/nukerat_named_pipe_server_with_network_peer.yml, canonical_sha256: bb9ed2882b9a28ef722599e5bf6777df4efe217f99bf71b9b61353f64f252e2e }
+  - { name: nukerat_network_process_autorun_registry_write, severity: medium, procedures: "NR-P19", dependency: dependencies/nukerat/nukerat_network_process_autorun_registry_write.yml, canonical_sha256: 002a83a1c8e845204a35c4c69560d389f09451d34d42fdfb34e71a2d8a0144ed }
+  - { name: nukerat_network_process_remote_thread_injection, severity: high, procedures: "NR-P09,NR-P12,NR-P13", dependency: dependencies/nukerat/nukerat_network_process_remote_thread_injection.yml, canonical_sha256: 273f89ae987f8c281d4fa536bf5173d6210555ee60004d568772d1a6e85e18ee }
+  - { name: nukerat_network_process_spawns_child, severity: medium, procedures: "NR-P07", dependency: dependencies/nukerat/nukerat_network_process_spawns_child.yml, canonical_sha256: 1d243c6254f024dd65725b5deff49189d69090987cd7dc0fe87af88b421e009b }
+  - { name: nukerat_network_process_writes_executable_content, severity: medium, procedures: "NR-P20", dependency: dependencies/nukerat/nukerat_network_process_writes_executable_content.yml, canonical_sha256: 2dacaf877d73ae6ab7e6b61dac449573ef3035af7e687f39ed70b4ec9aabf423 }
+  - { name: nukerat_private_rw_to_rx_in_network_process, severity: medium, procedures: "NR-P10,NR-P11,NR-P24", dependency: dependencies/nukerat/nukerat_private_rw_to_rx_in_network_process.yml, canonical_sha256: 8a8fc6e98a89eea60243977262bf3c23692e52f6f5cba22a82408796564b60f5 }
+  - { name: nukerat_recurrent_unsigned_process_egress, severity: medium, procedures: "NR-P01,NR-P02", dependency: dependencies/nukerat/nukerat_recurrent_unsigned_process_egress.yml, canonical_sha256: dc0ced0fa9cd461f43778c64f07f513d14779bb3abefe7c4bad2bf216b2023cd }
+  - { name: nukerat_rwx_memory_in_network_process, severity: medium, procedures: "NR-P06,NR-P24", dependency: dependencies/nukerat/nukerat_rwx_memory_in_network_process.yml, canonical_sha256: 3e0e2b4bffe246e8f1827519afcc098b63208e787fa98c2e13b1c39bd6f7e2a7 }
+  - { name: nukerat_screen_or_keyboard_capture_then_egress, severity: medium, procedures: "NR-P17,NR-P18", dependency: dependencies/nukerat/nukerat_screen_or_keyboard_capture_then_egress.yml, canonical_sha256: 69ae790910ab69bb27193c0eed0c74b75bd6b19718eff22edbde2f89549ee756 }
+  - { name: nukerat_secondary_logon_token_child, severity: medium, procedures: "NR-P08", dependency: dependencies/nukerat/nukerat_secondary_logon_token_child.yml, canonical_sha256: 96a93e5d69c35020aa37a8932b6da05056de6a601ecdf533e92daff81f032f7e }
+  - { name: nukerat_tcp_relay_listener_with_internal_peer, severity: medium, procedures: "NR-P04", dependency: dependencies/nukerat/nukerat_tcp_relay_listener_with_internal_peer.yml, canonical_sha256: bbd19b211a701fb6d59456878cbf12bc52edc5422dd7323da0d7532cfb973fdd }
+  - { name: nukerat_unix_transient_library_load, severity: high, procedures: "NR-P23", dependency: dependencies/nukerat/nukerat_unix_transient_library_load.yml, canonical_sha256: 3dafbdd5730b124bdf9f2efc089764fef15470534ee7d97cd5643a468e3ec416 }
+unresolved:
+  source_blockers: 0

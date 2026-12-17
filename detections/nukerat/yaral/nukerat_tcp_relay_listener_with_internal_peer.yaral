@@ -1,0 +1,49 @@
+rule nukerat_tcp_relay_listener_with_internal_peer {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects an unverified process that opens a TCP listener and then accepts inbound connections from internal peers, the effect of the NukeRat relay and port-forwarding listeners."
+    date = "2026-12-17"
+    status = "experimental"
+    severity = "MEDIUM"
+    severity_rationale = "Relay and port-forward commands bind a TCP listener on an operator-chosen port and forward peer traffic; unsigned processes accepting internal peers are pivot candidates but development servers overlap. Port numbers are operator-defined."
+    procedure_ids = "NR-P04"
+    log_source_prerequisites = "Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction (OUTBOUND, INBOUND, LISTEN), destination IP and port, host and stable process ID, and process signature verification status. LISTEN (NETWORK_LISTEN) and INBOUND events must be logged. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status."
+    false_positives = "Developer tools, peer-to-peer and collaboration software, and unsigned lab services. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+    references = "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay sanitized LISTEN and INBOUND events for one unsigned process."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/nukerat/detection-review.md"
+  events:
+    $l.metadata.event_type = "NETWORK_CONNECTION"
+    $l.network.direction = "LISTEN"
+    $l.principal.hostname = $host
+    $l.principal.process.product_specific_process_id = $pid
+    (
+      (
+        $l.principal.platform = "WINDOWS" and
+        $l.principal.process.file.signature_info.verification_status != "VERIFIED"
+      ) or
+      re.regex($l.principal.process.file.full_path, `(?i)\\(rundll32|regsvr32|notepad)\.exe$`) or
+      re.regex($l.principal.process.file.full_path, `^/(tmp|var/tmp|dev/shm|home|Users|var/folders|private/tmp)/`)
+    )
+
+    $a.metadata.event_type = "NETWORK_CONNECTION"
+    $a.network.direction = "INBOUND"
+    $a.principal.hostname = $host
+    $a.principal.process.product_specific_process_id = $pid
+    (
+      net.ip_in_range_cidr($a.principal.ip, "10.0.0.0/8") or
+      net.ip_in_range_cidr($a.principal.ip, "172.16.0.0/12") or
+      net.ip_in_range_cidr($a.principal.ip, "192.168.0.0/16")
+    )
+
+    $l.metadata.event_timestamp.seconds <= $a.metadata.event_timestamp.seconds
+  match:
+    $host, $pid over 30m
+  outcome:
+    $peers = array_distinct($a.principal.ip)
+    $listen_ports = array_distinct($l.principal.port)
+  condition:
+    $l and $a
+}

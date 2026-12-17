@@ -1,0 +1,41 @@
+schema_version: 1
+tool_id: nukerat
+analyzed_revision: 583fe3ca8a8bb8176c125478d1d8b782cfc7111c
+inventory_method: victim-side Windows, Linux and macOS implants (stageless and loader) mapped mode by mode through the command dispatchers, transports, relays, injection, privilege, collection and runtime code
+inventory_complete: true
+inventory_evidence: [reports/nukerat/source-analysis.md]
+excluded_paths:
+  - { path: "server/", reason: team server and listeners on operator infrastructure }
+  - { path: "client/", reason: operator console and GUI }
+  - { path: "install/ install.sh docker.py", reason: operator installation and container deployment }
+  - { path: "nukerat.py", reason: operator launcher }
+  - { path: "MCP server", reason: operator-side integration for external agents }
+  - { path: "armory build and server-side tooling, builders", reason: operator-side build and payload preparation }
+  - { path: "armory BOF and .NET payloads (550+ third-party utilities)", reason: separate tools executed by the implant loader; loader behavior is analyzed in NR-P10 and NR-P11, payload behavior is out of scope and grouped here as one excluded module }
+procedures:
+  - { id: NR-P01, name: HTTP and HTTPS channel, telemetry_status: assessed, detection_status: detected, detection_rules: [nukerat_recurrent_unsigned_process_egress] }
+  - { id: NR-P02, name: TCP channel, telemetry_status: assessed, detection_status: detected, detection_rules: [nukerat_recurrent_unsigned_process_egress] }
+  - { id: NR-P03, name: SMB named-pipe channel and SMB relay, telemetry_status: assessed, detection_status: detected, detection_rules: [nukerat_named_pipe_server_with_network_peer] }
+  - { id: NR-P04, name: TCP relay and port forwarding listeners, telemetry_status: assessed, detection_status: detected, detection_rules: [nukerat_tcp_relay_listener_with_internal_peer] }
+  - { id: NR-P05, name: SOCKS-style connect proxy and port scanning, telemetry_status: assessed, detection_status: detected, detection_rules: [nukerat_internal_fanout_from_network_process] }
+  - { id: NR-P06, name: Loader stage retrieval and execution, telemetry_status: assessed, detection_status: detected, detection_rules: [nukerat_rwx_memory_in_network_process, nukerat_recurrent_unsigned_process_egress] }
+  - { id: NR-P07, name: Command and process execution, telemetry_status: assessed, detection_status: detected, detection_rules: [nukerat_network_process_spawns_child] }
+  - { id: NR-P08, name: Credential-supplied and token-based process creation, telemetry_status: assessed, detection_status: detected, detection_rules: [nukerat_secondary_logon_token_child] }
+  - { id: NR-P09, name: getsystem (inject, token, com), telemetry_status: assessed, detection_status: detected, detection_rules: [nukerat_network_process_remote_thread_injection, nukerat_icmluautil_com_elevation_child] }
+  - { id: NR-P10, name: In-process shellcode, .NET assembly and BOF execution, telemetry_status: assessed, detection_status: detected, detection_rules: [nukerat_private_rw_to_rx_in_network_process] }
+  - { id: NR-P11, name: Manual PE and DLL mapping, telemetry_status: assessed, detection_status: detected, detection_rules: [nukerat_private_rw_to_rx_in_network_process] }
+  - { id: NR-P12, name: Remote process injection, telemetry_status: assessed, detection_status: detected, detection_rules: [nukerat_network_process_remote_thread_injection] }
+  - { id: NR-P13, name: Sacrificial process spawn and spawn-inject, telemetry_status: assessed, detection_status: detected, detection_rules: [nukerat_network_process_remote_thread_injection, nukerat_network_process_spawns_child] }
+  - { id: NR-P14, name: In-process AMSI, ETW and PE-header modification, telemetry_status: not_observable, detection_status: not_observable, detection_rules: [], compensating_signal: "Only EDR memory-tamper telemetry could expose the writes; no standard log carries them. Compensating: private RW to RX and RWX rules for the execution that follows, and recurrence of the channel." }
+  - { id: NR-P15, name: Indirect syscalls, call-stack spoofing, hook scan, telemetry_status: not_observable, detection_status: not_observable, detection_rules: [], compensating_signal: "User-mode API evasion and on-disk reads of system DLLs produce no default event. Compensating: kernel-callback telemetry (Sysmon 8 and 10) is unaffected and is used by the injection rule." }
+  - { id: NR-P16, name: Sleep masking, telemetry_status: not_observable, detection_status: not_observable, detection_rules: [], compensating_signal: "Timer-queue and context manipulation produce no discrete log event. Compensating: channel recurrence over six hours." }
+  - { id: NR-P17, name: Keystroke capture, telemetry_status: assessed, detection_status: detected, detection_rules: [nukerat_screen_or_keyboard_capture_then_egress] }
+  - { id: NR-P18, name: Screen capture, telemetry_status: assessed, detection_status: detected, detection_rules: [nukerat_screen_or_keyboard_capture_then_egress] }
+  - { id: NR-P19, name: Registry operations, telemetry_status: assessed, detection_status: detected, detection_rules: [nukerat_network_process_autorun_registry_write] }
+  - { id: NR-P20, name: File writes and staging, telemetry_status: assessed, detection_status: detected, detection_rules: [nukerat_network_process_writes_executable_content] }
+  - { id: NR-P21, name: File reads, listing, search, download, ACL and preview, telemetry_status: not_observable, detection_status: not_observable, detection_rules: [], compensating_signal: "File reads and directory enumeration are not logged by default and no stable event exists. Compensating: process-attributed egress volume and recurrence rules." }
+  - { id: NR-P22, name: Host, process, network and token discovery, telemetry_status: not_observable, detection_status: not_observable, detection_rules: [], compensating_signal: "API-only discovery with no child process or default event. Compensating: Sysmon 10 handle opens where logged, and the channel and execution rules." }
+  - { id: NR-P23, name: Transient library loading on Linux and macOS, telemetry_status: assessed, detection_status: detected, detection_rules: [nukerat_unix_transient_library_load] }
+  - { id: NR-P24, name: Unix in-memory shellcode and ELF BOF execution, telemetry_status: assessed, detection_status: detected, detection_rules: [nukerat_rwx_memory_in_network_process, nukerat_private_rw_to_rx_in_network_process] }
+  - { id: NR-P25, name: Agent lifecycle, tasking and cryptography, telemetry_status: not_observable, detection_status: not_observable, detection_rules: [], compensating_signal: "Delay, jitter, task threads and encryption are internal state. Compensating: channel recurrence rule." }
+completion: { total_procedures: 25, detected: 19, not_observable: 6, blocked_source: 0, unassessed: 0, comprehensive_for_revision: true }

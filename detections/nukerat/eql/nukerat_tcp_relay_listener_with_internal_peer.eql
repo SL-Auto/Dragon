@@ -1,0 +1,16 @@
+// source_yaral: detections/nukerat/yaral/nukerat_tcp_relay_listener_with_internal_peer.yaral
+// translation_status: experimental_needs_backend_mapping_and_validation
+// fidelity: partial
+// rule_name: nukerat_tcp_relay_listener_with_internal_peer
+// severity: medium
+// procedure_ids: NR-P04
+// description: Detects an unverified process that opens a TCP listener and then accepts inbound connections from internal peers, the effect of the NukeRat relay and port-forwarding listeners.
+// log_source_prerequisites: Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction (OUTBOUND, INBOUND, LISTEN), destination IP and port, host and stable process ID, and process signature verification status. LISTEN (NETWORK_LISTEN) and INBOUND events must be logged. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status.
+// false_positives: Developer tools, peer-to-peer and collaboration software, and unsigned lab services. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users.
+// references: reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md
+// schema_profile: schemas/elastic-ecs.yml
+// field_mapping: normalized columns (event_type, direction, hostname, process_id, process_path, target_ip, target_port, process_signed, platform, source_ip); EQL uses ECS equivalents; enrichment columns map from UDM additional.fields / labels of the same name
+// assumptions_and_gaps: Native EQL sequence with per-event join keys and maxspan=30m. Process identity must be a stable process entity ID, not a bare PID.
+sequence with maxspan=30m
+  [any where event.action == "NETWORK_CONNECTION" and network.direction == "LISTEN" and ((labels.platform == "WINDOWS" and process.code_signature.trusted == false) or (process.executable regex~ "\\\\(rundll32|regsvr32|notepad)\\.exe$") or (process.executable regex~ "^/(tmp|var/tmp|dev/shm|home|Users|var/folders|private/tmp)/"))] by host.name, process.entity_id
+  [any where event.action == "NETWORK_CONNECTION" and network.direction == "INBOUND" and source.ip regex~ "^(10\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.|192\\.168\\.)"] by host.name, process.entity_id

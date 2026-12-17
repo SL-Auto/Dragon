@@ -1,0 +1,16 @@
+// source_yaral: detections/nukerat/yaral/nukerat_rwx_memory_in_network_process.yaral
+// translation_status: experimental_needs_backend_mapping_and_validation
+// fidelity: partial
+// rule_name: nukerat_rwx_memory_in_network_process
+// severity: medium
+// procedure_ids: NR-P06,NR-P24
+// description: Detects an EDR-reported private read-write-execute memory allocation in an unverified process that made outbound connections within 10 minutes, the effect of the NukeRat loader copying a downloaded stage into RWX memory and of the Linux COFF loader trampoline.
+// log_source_prerequisites: EDR memory-protection telemetry normalized as product event type MEMORY_PROTECTION or VIRTUAL_ALLOC with protection in additional.fields['protection'], plus process-attributed NETWORK_CONNECTION; vendor-specific. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status.
+// false_positives: JIT-compiling runtimes and packed legitimate software. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users.
+// references: reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md
+// schema_profile: schemas/elastic-ecs.yml
+// field_mapping: normalized columns (event_type, direction, hostname, process_id, process_path, target_ip, target_port, process_signed, platform, product_event_type, protection); EQL uses ECS equivalents; enrichment columns map from UDM additional.fields / labels of the same name
+// assumptions_and_gaps: Native EQL sequence with per-event join keys and maxspan=10m. Vendor EDR event and field names are assumptions. Process identity must be a stable process entity ID, not a bare PID.
+sequence with maxspan=10m
+  [any where event.action == "NETWORK_CONNECTION" and network.direction == "OUTBOUND"] by host.name, process.entity_id
+  [any where event.code in ("MEMORY_PROTECTION", "VIRTUAL_ALLOC") and labels.protection regex~ "(PAGE_EXECUTE_READWRITE|RWX)" and ((labels.platform == "WINDOWS" and process.code_signature.trusted == false) or (process.executable regex~ "\\\\(rundll32|regsvr32|notepad)\\.exe$") or (process.executable regex~ "^/(tmp|var/tmp|dev/shm|home|Users|var/folders|private/tmp)/"))] by host.name, process.entity_id

@@ -1,0 +1,64 @@
+title: "Detects an EDR-reported screen capture or keyboard hook in an unverified or default sacrificial-host process that made outbound connections within 10 minutes, the collection effect of NukeRat screenshot and keylogger commands."
+name: nukerat_screen_or_keyboard_capture_then_egress_first
+status: experimental
+description: "Detects an EDR-reported screen capture or keyboard hook in an unverified or default sacrificial-host process that made outbound connections within 10 minutes, the collection effect of NukeRat screenshot and keylogger commands."
+source_yaral: "detections/nukerat/yaral/nukerat_screen_or_keyboard_capture_then_egress.yaral"
+translation_status: experimental_needs_backend_mapping_and_validation
+fidelity: partial
+schema_profile: schemas/sigma.yml
+field_mapping: "normalized columns (event_type, direction, hostname, process_id, process_path, target_ip, target_port, process_signed, platform, product_event_type, hook_type); EQL uses ECS equivalents; enrichment columns map from UDM additional.fields / labels of the same name"
+assumptions_and_gaps: "Two base rules plus a Sigma temporal_ordered correlation. Vendor EDR event names are assumptions. Process identity must be a stable process entity ID, not a bare PID."
+references:
+  - "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+procedure_ids: "NR-P17,NR-P18"
+log_source_prerequisites: "EDR collection telemetry normalized as SCREEN_CAPTURE and SET_WINDOWS_HOOK (additional.fields['hook_type'] such as WH_KEYBOARD_LL) plus process-attributed NETWORK_CONNECTION; vendor-specific. Polling with GetAsyncKeyState and X11 XQueryKeymap or XGetImage have no standard event. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status."
+logsource:
+  category: process_collection
+  product: edr_normalized
+detection:
+  sel:
+    event_type: "NETWORK_CONNECTION"
+    direction: "OUTBOUND"
+  condition: sel
+falsepositives:
+  - "Screen-sharing, recording, remote-support, accessibility and hotkey utilities. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+level: medium
+---
+title: "Detects an EDR-reported screen capture or keyboard hook in an unverified or default sacrificial-host process that made outbound connections within 10 minutes, the collection effect of NukeRat screenshot and keylogger commands."
+name: nukerat_screen_or_keyboard_capture_then_egress_second
+status: experimental
+description: "Detects an EDR-reported screen capture or keyboard hook in an unverified or default sacrificial-host process that made outbound connections within 10 minutes, the collection effect of NukeRat screenshot and keylogger commands."
+logsource:
+  category: process_collection
+  product: edr_normalized
+detection:
+  alt0_0:
+    product_event_type: "SCREEN_CAPTURE"
+  alt0_1:
+    product_event_type: "SET_WINDOWS_HOOK"
+    hook_type|re: "(?i)WH_KEYBOARD(_LL)?"
+  alt1_0:
+    platform: "WINDOWS"
+    process_signed: false
+  alt1_1:
+    process_path|re: "(?i)\\\\(rundll32|regsvr32|notepad)\\.exe$"
+  alt1_2:
+    process_path|re: "(?i)^/(tmp|var/tmp|dev/shm|home|Users|var/folders|private/tmp)/"
+  condition: 1 of alt0_* and 1 of alt1_*
+falsepositives:
+  - "Screen-sharing, recording, remote-support, accessibility and hotkey utilities. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+level: medium
+---
+title: "Detects an EDR-reported screen capture or keyboard hook in an unverified or default sacrificial-host process that made outbound connections within 10 minutes, the collection effect of NukeRat screenshot and keylogger commands."
+name: nukerat_screen_or_keyboard_capture_then_egress
+status: experimental
+correlation:
+  type: temporal_ordered
+  rules:
+    - nukerat_screen_or_keyboard_capture_then_egress_first
+    - nukerat_screen_or_keyboard_capture_then_egress_second
+  group-by:
+    - hostname
+    - process_id
+  timespan: 10m
+level: medium

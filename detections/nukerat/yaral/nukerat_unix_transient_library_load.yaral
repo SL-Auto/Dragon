@@ -1,0 +1,32 @@
+rule nukerat_unix_transient_library_load {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects a process loading a shared library from an anonymous memfd or /proc file descriptor on Linux, or a randomly named ld-<digits>.dylib from a temporary directory on macOS, the effect of the NukeRat load-so and load-dylib commands."
+    date = "2026-12-17"
+    status = "experimental"
+    severity = "HIGH"
+    severity_rationale = "load-so dlopens a memfd-backed library and load-dylib writes a temporary library, loads it and removes it; both are rare in legitimate software, so the network-activity join was dropped and the rule stands on the load itself."
+    procedure_ids = "NR-P23"
+    log_source_prerequisites = "EDR, eBPF or macOS Endpoint Security-derived PROCESS_MODULE_LOAD (memory-mapped library) events with the mapped file path (for example /memfd:name (deleted), or a temporary ld-<digits>.dylib path) and process; Linux EDR or eBPF sensor and macOS Endpoint Security NOTIFY_MMAP mapping."
+    false_positives = "Container runtimes, JIT and sandboxing software, and some security agents that use memfd-backed libraries; macOS installers that stage libraries in temporary folders."
+    references = "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay a sanitized module-load event with a /memfd: path for a process with prior egress."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/nukerat/detection-review.md"
+  events:
+    $m.metadata.event_type = "PROCESS_MODULE_LOAD"
+    (
+      re.regex($m.target.file.full_path, `(^/memfd:|^/proc/(self|[0-9]+)/fd/[0-9]+$)`) or
+      re.regex($m.target.file.full_path, `(?i)(/(private/)?(tmp|var/folders/.+/T)/ld-[0-9]+\.dylib$)`)
+    )
+    $m.principal.hostname = $host
+    $m.principal.process.product_specific_process_id = $pid
+  match:
+    $host, $pid over 15m
+  outcome:
+    $libraries = array_distinct($m.target.file.full_path)
+    $process = array_distinct($m.principal.process.file.full_path)
+  condition:
+    $m
+}

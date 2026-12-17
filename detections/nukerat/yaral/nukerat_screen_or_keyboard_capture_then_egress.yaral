@@ -1,0 +1,47 @@
+rule nukerat_screen_or_keyboard_capture_then_egress {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects an EDR-reported screen capture or keyboard hook in an unverified or default sacrificial-host process that made outbound connections within 10 minutes, the collection effect of NukeRat screenshot and keylogger commands."
+    date = "2026-12-17"
+    status = "experimental"
+    severity = "MEDIUM"
+    severity_rationale = "Screen capture and keystroke collection by an unsigned network process is collection followed by egress; remote-support and screen-sharing tools overlap."
+    procedure_ids = "NR-P17,NR-P18"
+    log_source_prerequisites = "EDR collection telemetry normalized as SCREEN_CAPTURE and SET_WINDOWS_HOOK (additional.fields['hook_type'] such as WH_KEYBOARD_LL) plus process-attributed NETWORK_CONNECTION; vendor-specific. Polling with GetAsyncKeyState and X11 XQueryKeymap or XGetImage have no standard event. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status."
+    false_positives = "Screen-sharing, recording, remote-support, accessibility and hotkey utilities. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+    references = "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay sanitized EDR SCREEN_CAPTURE and SET_WINDOWS_HOOK events for an unsigned network process."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/nukerat/detection-review.md"
+  events:
+    (
+      $s.metadata.product_event_type = "SCREEN_CAPTURE" or
+      (
+        $s.metadata.product_event_type = "SET_WINDOWS_HOOK" and
+        re.regex($s.additional.fields["hook_type"], `(?i)WH_KEYBOARD(_LL)?`)
+      )
+    )
+    $s.principal.hostname = $host
+    $s.principal.process.product_specific_process_id = $pid
+    (
+      (
+        $s.principal.platform = "WINDOWS" and
+        $s.principal.process.file.signature_info.verification_status != "VERIFIED"
+      ) or
+      re.regex($s.principal.process.file.full_path, `(?i)\\(rundll32|regsvr32|notepad)\.exe$`) or
+      re.regex($s.principal.process.file.full_path, `^/(tmp|var/tmp|dev/shm|home|Users|var/folders|private/tmp)/`)
+    )
+
+    $n.metadata.event_type = "NETWORK_CONNECTION"
+    $n.network.direction = "OUTBOUND"
+    $n.principal.hostname = $host
+    $n.principal.process.product_specific_process_id = $pid
+  match:
+    $host, $pid over 10m
+  outcome:
+    $collection_events = count($s.metadata.id)
+    $collection_types = array_distinct($s.metadata.product_event_type)
+  condition:
+    $s and $n
+}

@@ -1,0 +1,44 @@
+rule nukerat_rwx_memory_in_network_process {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects an EDR-reported private read-write-execute memory allocation in an unverified process that made outbound connections within 10 minutes, the effect of the NukeRat loader copying a downloaded stage into RWX memory and of the Linux COFF loader trampoline."
+    date = "2026-12-17"
+    status = "experimental"
+    severity = "MEDIUM"
+    severity_rationale = "The loader allocates RWX memory for the stage it downloads; RWX private allocations are a classic loader effect but JIT runtimes also allocate RWX, so signer filtering is required."
+    procedure_ids = "NR-P06,NR-P24"
+    log_source_prerequisites = "EDR memory-protection telemetry normalized as product event type MEMORY_PROTECTION or VIRTUAL_ALLOC with protection in additional.fields['protection'], plus process-attributed NETWORK_CONNECTION; vendor-specific. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status."
+    false_positives = "JIT-compiling runtimes and packed legitimate software. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+    references = "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay sanitized EDR RWX events for an unsigned network process; confirm the vendor event mapping."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/nukerat/detection-review.md"
+  events:
+    $m.metadata.product_event_type = /^(MEMORY_PROTECTION|VIRTUAL_ALLOC)$/
+    re.regex($m.additional.fields["protection"], `(?i)(PAGE_EXECUTE_READWRITE|RWX)`)
+    $m.principal.hostname = $host
+    $m.principal.process.product_specific_process_id = $pid
+    (
+      (
+        $m.principal.platform = "WINDOWS" and
+        $m.principal.process.file.signature_info.verification_status != "VERIFIED"
+      ) or
+      re.regex($m.principal.process.file.full_path, `(?i)\\(rundll32|regsvr32|notepad)\.exe$`) or
+      re.regex($m.principal.process.file.full_path, `^/(tmp|var/tmp|dev/shm|home|Users|var/folders|private/tmp)/`)
+    )
+
+    $n.metadata.event_type = "NETWORK_CONNECTION"
+    $n.network.direction = "OUTBOUND"
+    $n.principal.hostname = $host
+    $n.principal.process.product_specific_process_id = $pid
+
+    $n.metadata.event_timestamp.seconds <= $m.metadata.event_timestamp.seconds
+  match:
+    $host, $pid over 10m
+  outcome:
+    $allocations = count($m.metadata.id)
+    $process = array_distinct($m.principal.process.file.full_path)
+  condition:
+    $m and $n
+}

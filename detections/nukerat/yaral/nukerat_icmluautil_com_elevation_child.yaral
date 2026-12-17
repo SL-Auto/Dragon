@@ -1,0 +1,31 @@
+rule nukerat_icmluautil_com_elevation_child {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects a process launched by a dllhost.exe COM surrogate hosting the CMSTPLUA elevated COM class {3E5FC7F9-9A51-4367-9063-A120244FBEC7}, the effect of the NukeRat getsystem com method that elevates through the ICMLuaUtil ShellExec interface."
+    date = "2026-12-17"
+    status = "experimental"
+    severity = "HIGH"
+    severity_rationale = "The elevated COM server launches an arbitrary target through ShellExec with no UI; a child of the CMSTPLUA surrogate is a high-specificity elevation effect, although other tooling uses the same class."
+    procedure_ids = "NR-P09"
+    log_source_prerequisites = "PROCESS_LAUNCH (Sysmon Event ID 1 or Security 4688 with command-line auditing) with the parent process command line and image of the new process."
+    false_positives = "Rare legitimate use of the CMSTPLUA auto-elevation class by installers and the Connection Manager Profile Installer."
+    references = "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay a sanitized PROCESS_LAUNCH whose parent command line is dllhost.exe /Processid:{3E5FC7F9-9A51-4367-9063-A120244FBEC7}."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/nukerat/detection-review.md"
+  events:
+    $c.metadata.event_type = "PROCESS_LAUNCH"
+    $c.principal.hostname = $host
+    re.regex($c.principal.process.file.full_path, `(?i)\\dllhost\.exe$`)
+    re.regex($c.principal.process.command_line, `(?i)/Processid:\{3E5FC7F9-9A51-4367-9063-A120244FBEC7\}`)
+    not re.regex($c.target.process.file.full_path, `(?i)\\Windows\\(System32|SysWOW64)\\(conhost|WerFault)\.exe$`)
+  match:
+    $host over 15m
+  outcome:
+    $children = array_distinct($c.target.process.file.full_path)
+    $command_lines = array_distinct($c.target.process.command_line)
+    $users = array_distinct($c.target.user.userid)
+  condition:
+    $c
+}

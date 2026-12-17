@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: nukerat
+rule_name: nukerat_network_process_writes_executable_content
+canonical_path: detections/nukerat/yaral/nukerat_network_process_writes_executable_content.yaral
+canonical_sha256: 2dacaf877d73ae6ab7e6b61dac449573ef3035af7e687f39ed70b4ec9aabf423
+description: "Detects an unverified or default sacrificial-host process that made outbound connections within 15 minutes creating or moving an executable or script file into a user-writable location, or any file into a Startup folder, the effect of the NukeRat upload, copy, move and echo file commands that stage tools on the host."
+severity: medium
+procedure_ids: ["NR-P20"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "FILE_CREATION (Sysmon Event ID 11 or EDR; FILE_MOVE where the EDR reports renames) with path and creating process, plus process-attributed NETWORK_CONNECTION (Sysmon Event ID 3 or EDR) with stable process ID and signature status. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status."
+atomic_event_types: ["NETWORK_CONNECTION"]
+required_udm_fields: ["metadata.event_type", "network.direction", "principal.hostname", "principal.platform", "principal.process.file.full_path", "principal.process.file.signature_info.verification_status", "principal.process.product_specific_process_id", "target.file.full_path"]
+correlation_window: "15m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Unsigned installers, updaters, package managers and developer build tools. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+references: "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+translations:
+  spl: { path: "detections/nukerat/spl/nukerat_network_process_writes_executable_content.spl", sha256: 3aea7e9d772966ecd6a07d57e40c36f09c0e4b177a6b75b93ac02434842f7aad, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/nukerat/kql/nukerat_network_process_writes_executable_content.kql", sha256: 407b592cfffc3adb12b06de6cc3fe7b3fc8d18c673e97a5f9388741bd274cca2, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/nukerat/sql/nukerat_network_process_writes_executable_content.sql", sha256: 6ab6e04cc697627c1b97a3cf04ce89e516df9a212b553a4754b41193b29a20fd, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/nukerat/eql/nukerat_network_process_writes_executable_content.eql", sha256: 4791c51a4f9e7d3e434428a89ff099c8eac8fb221a5fc2d38b518be042af58ea, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/nukerat/sigma/nukerat_network_process_writes_executable_content.yml", sha256: b67eb27838d7933714571741bbb933a193f1136f4f852d65cd59a49e56a8b55e, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

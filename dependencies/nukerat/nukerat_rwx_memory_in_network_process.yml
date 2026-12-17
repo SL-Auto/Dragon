@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: nukerat
+rule_name: nukerat_rwx_memory_in_network_process
+canonical_path: detections/nukerat/yaral/nukerat_rwx_memory_in_network_process.yaral
+canonical_sha256: 3e0e2b4bffe246e8f1827519afcc098b63208e787fa98c2e13b1c39bd6f7e2a7
+description: "Detects an EDR-reported private read-write-execute memory allocation in an unverified process that made outbound connections within 10 minutes, the effect of the NukeRat loader copying a downloaded stage into RWX memory and of the Linux COFF loader trampoline."
+severity: medium
+procedure_ids: ["NR-P06", "NR-P24"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "EDR memory-protection telemetry normalized as product event type MEMORY_PROTECTION or VIRTUAL_ALLOC with protection in additional.fields['protection'], plus process-attributed NETWORK_CONNECTION; vendor-specific. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status."
+atomic_event_types: ["NETWORK_CONNECTION"]
+required_udm_fields: ["additional.fields", "metadata.event_timestamp.seconds", "metadata.event_type", "metadata.id", "metadata.product_event_type", "network.direction", "principal.hostname", "principal.platform", "principal.process.file.full_path", "principal.process.file.signature_info.verification_status", "principal.process.product_specific_process_id"]
+correlation_window: "10m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "JIT-compiling runtimes and packed legitimate software. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+references: "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+translations:
+  spl: { path: "detections/nukerat/spl/nukerat_rwx_memory_in_network_process.spl", sha256: 05484c2fb591027b7f7d770c1e8700d981256e2f1de68dbeaf3714b8dfa87a16, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/nukerat/kql/nukerat_rwx_memory_in_network_process.kql", sha256: abc82439f51c76a97c33542ad65fe65ac8b3d67551b4299800cde44a37c0fd2b, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/nukerat/sql/nukerat_rwx_memory_in_network_process.sql", sha256: 68780cace76294578f006ec2b76b6e27f7817016502b8c8cb4440cdb11458c0b, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/nukerat/eql/nukerat_rwx_memory_in_network_process.eql", sha256: 57dce740568725ba8ef5cf9b96bedeccc7c50b7a3807dbe69289d8b903657e26, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/nukerat/sigma/nukerat_rwx_memory_in_network_process.yml", sha256: 779769268b0f6647d0c2e71e55495f2c465cba903d90d808bd3476021271ece7, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

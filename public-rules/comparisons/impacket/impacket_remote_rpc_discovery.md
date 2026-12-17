@@ -88,3 +88,9 @@ This proposal strengthens a procedure-level branch without importing the public 
 
 - Candidate links re-pinned to elastic-security `9d792a8`, microsoft-sentinel `c3361d9`, splunk-security-content `2150948`, chronicle-community `dbc9beb`. The decision trail above is unchanged.
 - `rules/network/initial_access_rpc_remote_procedure_call_from_the_internet.toml` changed between 7e91c15 and 9d792a8; re-read on 2026-11-21: Fortinet FortiGate was added as a data source; the internet-to-internal RPC predicate is unchanged in scope. The comparison conclusions and decision are unaffected.
+
+## Snapshot refresh (2026-12-17)
+
+- Upstream revisions moved: elastic-security `b230008`, microsoft-sentinel `3a822f7`, splunk-security-content `723186a`, chronicle-community `fb48a44`.
+- `rules/network/initial_access_rpc_remote_procedure_call_from_the_internet.toml` changed between `292c7ba` and `b230008`: the PAN-OS exclusion list gained `traceroute`, and a one-hour alert suppression keyed on source IP, destination IP and destination port was added. The internet-to-internal TCP/135 predicate is unchanged, so no procedure branch is added or removed. The suppression is an alert-volume control and would not close the host-level branches that our rule covers. Re-read on 2026-12-17; the comparison conclusions and the existing decision are unaffected. No canonical rule changed.
+- No other upstream path cited by any comparison changed in the four-source diff (416 cited path strings checked against `git diff --name-status` between the previously pinned and current commits).

@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: nukerat
+rule_name: nukerat_secondary_logon_token_child
+canonical_path: detections/nukerat/yaral/nukerat_secondary_logon_token_child.yaral
+canonical_sha256: 96a93e5d69c35020aa37a8932b6da05056de6a601ecdf533e92daff81f032f7e
+description: "Detects a process launched with the Secondary Logon service (svchost seclogon) as its creator, the effect of NukeRat runas and token commands that call CreateProcessWithTokenW or CreateProcessWithLogonW."
+severity: medium
+procedure_ids: ["NR-P08"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "PROCESS_LAUNCH (Sysmon Event ID 1) with parent command line and image; Security 4688 with creator process where available."
+atomic_event_types: ["PROCESS_LAUNCH"]
+required_udm_fields: ["metadata.event_type", "principal.hostname", "principal.process.command_line", "target.process.command_line", "target.process.file.full_path", "target.user.userid"]
+correlation_window: "30m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Administrators using runas or Run as different user; software installers elevating with alternate credentials."
+references: "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+translations:
+  spl: { path: "detections/nukerat/spl/nukerat_secondary_logon_token_child.spl", sha256: 659d4e0078dd9b659e38f2116441dd434f684dc46578e599c357af26ffdfd602, status: "experimental_needs_backend_mapping_and_validation", fidelity: "high" }
+  kql: { path: "detections/nukerat/kql/nukerat_secondary_logon_token_child.kql", sha256: 31383667ce316670fc2235b73253e25203555fb750e099100e37c501e52b45b0, status: "experimental_needs_backend_mapping_and_validation", fidelity: "high" }
+  sql: { path: "detections/nukerat/sql/nukerat_secondary_logon_token_child.sql", sha256: 27c0b1ad2cc1b08314299cf2e4d3af4ac29eb0e5a5a4e97ba90b7e04818259ae, status: "experimental_needs_backend_mapping_and_validation", fidelity: "high" }
+  eql: { path: "detections/nukerat/eql/nukerat_secondary_logon_token_child.eql", sha256: 5848d37456315dc5a4fce7aa8dd093681df9b88711731217f219a906068fdf8f, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/nukerat/sigma/nukerat_secondary_logon_token_child.yml", sha256: 3d516d5bd5c106405974b235476f48dc78edd0c9e76eae2610fc2ed83d34f43f, status: "experimental_needs_backend_mapping_and_validation", fidelity: "high" }

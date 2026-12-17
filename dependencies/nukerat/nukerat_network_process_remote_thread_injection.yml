@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: nukerat
+rule_name: nukerat_network_process_remote_thread_injection
+canonical_path: detections/nukerat/yaral/nukerat_network_process_remote_thread_injection.yaral
+canonical_sha256: 273f89ae987f8c281d4fa536bf5173d6210555ee60004d568772d1a6e85e18ee
+description: "Detects an unverified or default sacrificial-host process that made outbound connections and then created a remote thread in a different process, the effect of NukeRat injection (vanilla, section and module-stomp allocation), spawn-and-inject and the getsystem inject and token methods."
+severity: high
+procedure_ids: ["NR-P09", "NR-P12", "NR-P13"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "Sysmon Event ID 8 (CreateRemoteThread) with source and target process IDs, images and start module, plus process-attributed NETWORK_CONNECTION (Sysmon Event ID 3 or EDR) with stable process ID and signature status. Optional enrichment: Sysmon Event ID 10 process-access records with granted access. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status."
+atomic_event_types: ["8", "NETWORK_CONNECTION"]
+required_udm_fields: ["metadata.event_timestamp.seconds", "metadata.event_type", "metadata.product_event_type", "network.direction", "principal.hostname", "principal.platform", "principal.process.file.full_path", "principal.process.file.signature_info.verification_status", "principal.process.product_specific_process_id", "target.process.file.full_path", "target.process.product_specific_process_id"]
+correlation_window: "15m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Debuggers, security and accessibility tools, anti-cheat, and legitimate software that injects helper threads. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+references: "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+translations:
+  spl: { path: "detections/nukerat/spl/nukerat_network_process_remote_thread_injection.spl", sha256: 05000dd9a5636aeca21b1d135042213f10b15200bc496ad3c530ebf81c1b1878, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/nukerat/kql/nukerat_network_process_remote_thread_injection.kql", sha256: 7eee5b538d3e8e6443e17d6af113d0dcc66e978de9b73fc36028ead0e3b22dda, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/nukerat/sql/nukerat_network_process_remote_thread_injection.sql", sha256: c4e565992180191ad615ec5241788bd77d307912d81ba627f82dd2dc6a6a45a0, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/nukerat/eql/nukerat_network_process_remote_thread_injection.eql", sha256: 0e100d3830454a27dd8db03d7d02353c540e1cf1db6536757116022e8452b9d4, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/nukerat/sigma/nukerat_network_process_remote_thread_injection.yml", sha256: 7788fcadb0e3fe0951cf5407435197627a60e9458b11322c15a4e2ef278a14a0, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

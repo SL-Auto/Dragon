@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: nukerat
+rule_name: nukerat_icmluautil_com_elevation_child
+canonical_path: detections/nukerat/yaral/nukerat_icmluautil_com_elevation_child.yaral
+canonical_sha256: 0e0524657ec0ceea92311d227a150550f208812928cd9c6394c47f2d7fb8ff21
+description: "Detects a process launched by a dllhost.exe COM surrogate hosting the CMSTPLUA elevated COM class {3E5FC7F9-9A51-4367-9063-A120244FBEC7}, the effect of the NukeRat getsystem com method that elevates through the ICMLuaUtil ShellExec interface."
+severity: high
+procedure_ids: ["NR-P09"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "PROCESS_LAUNCH (Sysmon Event ID 1 or Security 4688 with command-line auditing) with the parent process command line and image of the new process."
+atomic_event_types: ["PROCESS_LAUNCH"]
+required_udm_fields: ["metadata.event_type", "principal.hostname", "principal.process.command_line", "principal.process.file.full_path", "target.process.command_line", "target.process.file.full_path", "target.user.userid"]
+correlation_window: "15m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Rare legitimate use of the CMSTPLUA auto-elevation class by installers and the Connection Manager Profile Installer."
+references: "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+translations:
+  spl: { path: "detections/nukerat/spl/nukerat_icmluautil_com_elevation_child.spl", sha256: a0a3401a66436ec02ecb8ccdca4bf7ffb246b1d5234e963ebfe8ae0645c1d042, status: "experimental_needs_backend_mapping_and_validation", fidelity: "high" }
+  kql: { path: "detections/nukerat/kql/nukerat_icmluautil_com_elevation_child.kql", sha256: 49a4651ab8d3d731709f82e34f93e93cb09202cb08e74e8978a86da738397dc4, status: "experimental_needs_backend_mapping_and_validation", fidelity: "high" }
+  sql: { path: "detections/nukerat/sql/nukerat_icmluautil_com_elevation_child.sql", sha256: bce0d5bdffc064f00ad236095faf89e9b6cd0e16d9e96d045a3b48b7d2a0d259, status: "experimental_needs_backend_mapping_and_validation", fidelity: "high" }
+  eql: { path: "detections/nukerat/eql/nukerat_icmluautil_com_elevation_child.eql", sha256: dfeaf769c97fd5996599b360ea263e87c826b503ce22abeecdf3f2b256f47f21, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/nukerat/sigma/nukerat_icmluautil_com_elevation_child.yml", sha256: 28120480f76bb024aee4ef1722cb3a5e34c2da8f1a00dd6f13e79abf538b8e11, status: "experimental_needs_backend_mapping_and_validation", fidelity: "high" }

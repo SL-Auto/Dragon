@@ -1,0 +1,42 @@
+rule nukerat_network_process_autorun_registry_write {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects an unverified or default sacrificial-host process that made outbound connections within 30 minutes writing, creating or deleting a registry value under an autorun, service, logon-script or COM-hijack location, the effect of the NukeRat reg create, reg edit and reg delete commands used for persistence and cleanup."
+    date = "2026-12-17"
+    status = "experimental"
+    severity = "MEDIUM"
+    severity_rationale = "The implant has no built-in persistence module; its operator-driven registry commands write persistence locations from the implant process. Unsigned installers also write these keys."
+    procedure_ids = "NR-P19"
+    log_source_prerequisites = "Sysmon Event ID 12 and 13 (REGISTRY_CREATION, REGISTRY_MODIFICATION, REGISTRY_DELETION) with process image, key path, value name and details, plus process-attributed NETWORK_CONNECTION; Sysmon RegistryEvent rules must include the autorun key classes. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status."
+    false_positives = "Unsigned installers, updaters and self-registering line-of-business software. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+    references = "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay a sanitized Sysmon Event ID 13 on a Run key by an unsigned process with prior egress."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/nukerat/detection-review.md"
+  events:
+    $r.metadata.event_type = /^(REGISTRY_CREATION|REGISTRY_MODIFICATION|REGISTRY_DELETION)$/
+    re.regex($r.target.registry.registry_key, `(?i)\\(CurrentVersion\\(Run|RunOnce|RunOnceEx|RunServices|Policies\\Explorer\\Run)\\|Winlogon\\(Shell|Userinit|Notify)|Image File Execution Options\\[^\\]+\\|Services\\[^\\]+\\(ImagePath|ServiceDll)|Environment\\UserInitMprLogonScript|Windows\\AppInit_DLLs|Active Setup\\Installed Components|Classes\\[^\\]+\\shell\\open\\command|InprocServer32)`)
+    $r.principal.hostname = $host
+    $r.principal.process.product_specific_process_id = $pid
+    (
+      (
+        $r.principal.platform = "WINDOWS" and
+        $r.principal.process.file.signature_info.verification_status != "VERIFIED"
+      ) or
+      re.regex($r.principal.process.file.full_path, `(?i)\\(rundll32|regsvr32|notepad)\.exe$`) or
+      re.regex($r.principal.process.file.full_path, `^/(tmp|var/tmp|dev/shm|home|Users|var/folders|private/tmp)/`)
+    )
+
+    $n.metadata.event_type = "NETWORK_CONNECTION"
+    $n.network.direction = "OUTBOUND"
+    $n.principal.hostname = $host
+    $n.principal.process.product_specific_process_id = $pid
+  match:
+    $host, $pid over 30m
+  outcome:
+    $keys = array_distinct($r.target.registry.registry_key)
+    $operations = array_distinct($r.metadata.event_type)
+  condition:
+    $r and $n
+}

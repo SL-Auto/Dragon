@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: nukerat
+rule_name: nukerat_named_pipe_server_with_network_peer
+canonical_path: detections/nukerat/yaral/nukerat_named_pipe_server_with_network_peer.yaral
+canonical_sha256: bb9ed2882b9a28ef722599e5bf6777df4efe217f99bf71b9b61353f64f252e2e
+description: "Detects a non-system process creating a named pipe that a remote host then opens over SMB, the parent-to-child relay link of the NukeRat SMB channel and SMB relay."
+severity: high
+procedure_ids: ["NR-P03"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "Sysmon Event ID 17 (pipe created, NAMED_PIPE_CREATION) and 18 (NAMED_PIPE_CONNECTION) with pipe name and image, and Windows Security 5145 (IPC$ named-pipe access) with relative target name and source address. Both pipe names must be normalized to the bare name in target.resource.name."
+atomic_event_types: ["17", "5145"]
+required_udm_fields: ["metadata.event_timestamp.seconds", "metadata.product_event_type", "principal.hostname", "principal.ip", "principal.process.file.full_path", "target.hostname", "target.resource.attribute.labels", "target.resource.name"]
+correlation_window: "30m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Line-of-business services, security agents and management software exposing named pipes to remote peers."
+references: "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+translations:
+  spl: { path: "detections/nukerat/spl/nukerat_named_pipe_server_with_network_peer.spl", sha256: b9693b13c5cd8f8f9dab41536e3910d9ff6c83cca38f71a7e4ae534e5a6e0340, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/nukerat/kql/nukerat_named_pipe_server_with_network_peer.kql", sha256: f05eff9d9fe915fb58d164abaf53f5c1d38e3a3ee300458cd743fec4a13d49f4, status: "experimental_needs_backend_mapping_and_validation", fidelity: "high" }
+  sql: { path: "detections/nukerat/sql/nukerat_named_pipe_server_with_network_peer.sql", sha256: 0d9878f94cb1ad674d4db54a709b71de857df8898e107822090dbe20814c63a0, status: "experimental_needs_backend_mapping_and_validation", fidelity: "high" }
+  eql: { path: "detections/nukerat/eql/nukerat_named_pipe_server_with_network_peer.eql", sha256: 237d3f3cc649b07715cc9d88bbdfb75ef20abd925ceab3ca1cd217bfd3d300fd, status: "experimental_needs_backend_mapping_and_validation", fidelity: "high" }
+  sigma: { path: "detections/nukerat/sigma/nukerat_named_pipe_server_with_network_peer.yml", sha256: 4dc4a06bd152b8856db4c7c29832c787e54526772c34a85f37ee6712da4c314d, status: "experimental_needs_backend_mapping_and_validation", fidelity: "high" }

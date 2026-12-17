@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: nukerat
+rule_name: nukerat_recurrent_unsigned_process_egress
+canonical_path: detections/nukerat/yaral/nukerat_recurrent_unsigned_process_egress.yaral
+canonical_sha256: dc0ced0fa9cd461f43778c64f07f513d14779bb3abefe7c4bad2bf216b2023cd
+description: "Detects an unverified process making recurring outbound connections to one destination, the check-in loop of the NukeRat implant over WinHTTP (HTTP or HTTPS channel) or raw TCP framing."
+severity: medium
+procedure_ids: ["NR-P01", "NR-P02"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction (OUTBOUND, INBOUND, LISTEN), destination IP and port, host and stable process ID, and process signature verification status. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status."
+atomic_event_types: ["NETWORK_CONNECTION"]
+required_udm_fields: ["metadata.event_timestamp.seconds", "metadata.event_type", "metadata.id", "network.direction", "principal.hostname", "principal.platform", "principal.process.file.full_path", "principal.process.file.signature_info.verification_status", "principal.process.product_specific_process_id", "target.ip"]
+correlation_window: "6h"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Unsigned updaters, telemetry agents, custom line-of-business software and developer tooling. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+references: "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+translations:
+  spl: { path: "detections/nukerat/spl/nukerat_recurrent_unsigned_process_egress.spl", sha256: 9da6818c34ad6c630d00c3c6346baade1784f476d563e4c8dfe1b691ccb970ea, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/nukerat/kql/nukerat_recurrent_unsigned_process_egress.kql", sha256: 8c79161a36d7db29bd4d172507a76e3348217d7e6b26786b7ac2afc899e449e0, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/nukerat/sql/nukerat_recurrent_unsigned_process_egress.sql", sha256: cbdbd6aca3d4afccd3c7bdf70039ba0283c383abeefcb497fd9f466e21b9ac37, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/nukerat/eql/nukerat_recurrent_unsigned_process_egress.eql", sha256: 24fefb413c122b773b023129e59389a92b6ae50d0683e0deb24ec75a9e89d534, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/nukerat/sigma/nukerat_recurrent_unsigned_process_egress.yml", sha256: 82d59963e568220ad6272d2a3d9a3238d352459b6ef82a2ba5245a32d0cb2fcf, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

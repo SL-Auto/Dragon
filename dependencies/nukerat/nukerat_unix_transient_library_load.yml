@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: nukerat
+rule_name: nukerat_unix_transient_library_load
+canonical_path: detections/nukerat/yaral/nukerat_unix_transient_library_load.yaral
+canonical_sha256: 3dafbdd5730b124bdf9f2efc089764fef15470534ee7d97cd5643a468e3ec416
+description: "Detects a process loading a shared library from an anonymous memfd or /proc file descriptor on Linux, or a randomly named ld-<digits>.dylib from a temporary directory on macOS, the effect of the NukeRat load-so and load-dylib commands."
+severity: high
+procedure_ids: ["NR-P23"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "EDR, eBPF or macOS Endpoint Security-derived PROCESS_MODULE_LOAD (memory-mapped library) events with the mapped file path (for example /memfd:name (deleted), or a temporary ld-<digits>.dylib path) and process; Linux EDR or eBPF sensor and macOS Endpoint Security NOTIFY_MMAP mapping."
+atomic_event_types: ["PROCESS_MODULE_LOAD"]
+required_udm_fields: ["metadata.event_type", "principal.hostname", "principal.process.file.full_path", "principal.process.product_specific_process_id", "target.file.full_path"]
+correlation_window: "15m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Container runtimes, JIT and sandboxing software, and some security agents that use memfd-backed libraries; macOS installers that stage libraries in temporary folders."
+references: "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+translations:
+  spl: { path: "detections/nukerat/spl/nukerat_unix_transient_library_load.spl", sha256: 19dda4996274da87b76d3e4c0b35384adba2690856c3e372e7e54997242a827f, status: "experimental_needs_backend_mapping_and_validation", fidelity: "high" }
+  kql: { path: "detections/nukerat/kql/nukerat_unix_transient_library_load.kql", sha256: 3d7a8627ffbbed2cbf750061fb1d9f5d2988756b11b69af9ae78e9b569659e99, status: "experimental_needs_backend_mapping_and_validation", fidelity: "high" }
+  sql: { path: "detections/nukerat/sql/nukerat_unix_transient_library_load.sql", sha256: 796850c1fcd4498abe5c162706d43d025f677bc172246dea5e31f72b4f94604c, status: "experimental_needs_backend_mapping_and_validation", fidelity: "high" }
+  eql: { path: "detections/nukerat/eql/nukerat_unix_transient_library_load.eql", sha256: f72b035ce0ca1eb94ff2560828584603664711200f034947c721e5ae768e413f, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/nukerat/sigma/nukerat_unix_transient_library_load.yml", sha256: c6e2303bbfe52390a3e60a71877fee1d08789cf92645582a159bed629cc9c343, status: "experimental_needs_backend_mapping_and_validation", fidelity: "high" }

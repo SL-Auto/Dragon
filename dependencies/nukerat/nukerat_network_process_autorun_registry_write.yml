@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: nukerat
+rule_name: nukerat_network_process_autorun_registry_write
+canonical_path: detections/nukerat/yaral/nukerat_network_process_autorun_registry_write.yaral
+canonical_sha256: 002a83a1c8e845204a35c4c69560d389f09451d34d42fdfb34e71a2d8a0144ed
+description: "Detects an unverified or default sacrificial-host process that made outbound connections within 30 minutes writing, creating or deleting a registry value under an autorun, service, logon-script or COM-hijack location, the effect of the NukeRat reg create, reg edit and reg delete commands used for persistence and cleanup."
+severity: medium
+procedure_ids: ["NR-P19"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "Sysmon Event ID 12 and 13 (REGISTRY_CREATION, REGISTRY_MODIFICATION, REGISTRY_DELETION) with process image, key path, value name and details, plus process-attributed NETWORK_CONNECTION; Sysmon RegistryEvent rules must include the autorun key classes. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status."
+atomic_event_types: ["NETWORK_CONNECTION", "REGISTRY_MODIFICATION"]
+required_udm_fields: ["metadata.event_type", "network.direction", "principal.hostname", "principal.platform", "principal.process.file.full_path", "principal.process.file.signature_info.verification_status", "principal.process.product_specific_process_id", "target.registry.registry_key"]
+correlation_window: "30m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Unsigned installers, updaters and self-registering line-of-business software. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+references: "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+translations:
+  spl: { path: "detections/nukerat/spl/nukerat_network_process_autorun_registry_write.spl", sha256: f462705bed7e3736f0273c4b58598186a12e31e619c392d35644297ae1c30d78, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/nukerat/kql/nukerat_network_process_autorun_registry_write.kql", sha256: 89b5291a4e58b4fbae6bf0da557dd63693add5b51c84d99f14b47e0fbec0459e, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/nukerat/sql/nukerat_network_process_autorun_registry_write.sql", sha256: ac4c4150bfe7a753105d190baf2259e21da4e670ea6958ee09a49c0871b99101, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/nukerat/eql/nukerat_network_process_autorun_registry_write.eql", sha256: 9458c8db83e34cffa006505ac1aa309f9f4741010f20074571e1ec5225734d22, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/nukerat/sigma/nukerat_network_process_autorun_registry_write.yml", sha256: d6c85fe949ff9ab2833fa6b478d35fae526d84ac6bd8d89d22ac6af57e056640, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

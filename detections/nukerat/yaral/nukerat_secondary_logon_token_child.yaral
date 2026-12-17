@@ -1,0 +1,30 @@
+rule nukerat_secondary_logon_token_child {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects a process launched with the Secondary Logon service (svchost seclogon) as its creator, the effect of NukeRat runas and token commands that call CreateProcessWithTokenW or CreateProcessWithLogonW."
+    date = "2026-12-17"
+    status = "experimental"
+    severity = "MEDIUM"
+    severity_rationale = "Token-based and credential-based process creation through seclogon is used by the implant after token theft or credential logon; legitimate runas also uses it, so creator context matters."
+    procedure_ids = "NR-P08"
+    log_source_prerequisites = "PROCESS_LAUNCH (Sysmon Event ID 1) with parent command line and image; Security 4688 with creator process where available."
+    false_positives = "Administrators using runas or Run as different user; software installers elevating with alternate credentials."
+    references = "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay a sanitized PROCESS_LAUNCH whose parent command line is svchost.exe -k netsvcs -s seclogon."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/nukerat/detection-review.md"
+  events:
+    $c.metadata.event_type = "PROCESS_LAUNCH"
+    $c.principal.hostname = $host
+    re.regex($c.principal.process.command_line, `(?i)svchost\.exe.*seclogon`)
+    not re.regex($c.target.process.file.full_path, `(?i)\\Windows\\(System32|SysWOW64)\\(conhost|WerFault)\.exe$`)
+  match:
+    $host over 30m
+  outcome:
+    $command_lines = array_distinct($c.target.process.command_line)
+    $children = array_distinct($c.target.process.file.full_path)
+    $users = array_distinct($c.target.user.userid)
+  condition:
+    $c
+}

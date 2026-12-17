@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: nukerat
+rule_name: nukerat_tcp_relay_listener_with_internal_peer
+canonical_path: detections/nukerat/yaral/nukerat_tcp_relay_listener_with_internal_peer.yaral
+canonical_sha256: bbd19b211a701fb6d59456878cbf12bc52edc5422dd7323da0d7532cfb973fdd
+description: "Detects an unverified process that opens a TCP listener and then accepts inbound connections from internal peers, the effect of the NukeRat relay and port-forwarding listeners."
+severity: medium
+procedure_ids: ["NR-P04"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction (OUTBOUND, INBOUND, LISTEN), destination IP and port, host and stable process ID, and process signature verification status. LISTEN (NETWORK_LISTEN) and INBOUND events must be logged. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status."
+atomic_event_types: ["NETWORK_CONNECTION"]
+required_udm_fields: ["metadata.event_timestamp.seconds", "metadata.event_type", "network.direction", "principal.hostname", "principal.ip", "principal.platform", "principal.port", "principal.process.file.full_path", "principal.process.file.signature_info.verification_status", "principal.process.product_specific_process_id"]
+correlation_window: "30m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Developer tools, peer-to-peer and collaboration software, and unsigned lab services. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+references: "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+translations:
+  spl: { path: "detections/nukerat/spl/nukerat_tcp_relay_listener_with_internal_peer.spl", sha256: 1760614fb9f8fa2ce8e6500b2335b65bdc65fecd336f25edf191a0b37f543719, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/nukerat/kql/nukerat_tcp_relay_listener_with_internal_peer.kql", sha256: 163be695d1fa87e030957f780f9aaee7dadd252b3b30f7f8d3006ef2438c67f0, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/nukerat/sql/nukerat_tcp_relay_listener_with_internal_peer.sql", sha256: d51b7a23d287b64f15f9071448c79b15b23a3d6b1cb34c5c7571205f9c244b7a, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/nukerat/eql/nukerat_tcp_relay_listener_with_internal_peer.eql", sha256: 187630d47cb6830420da3c508600cd21da03042ab096fbb313bf6b5fbf961dcd, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/nukerat/sigma/nukerat_tcp_relay_listener_with_internal_peer.yml", sha256: d153d14bbca7ecad7f2040c4079a8ebecf04b71bbda2d0409c70792cb1143816, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

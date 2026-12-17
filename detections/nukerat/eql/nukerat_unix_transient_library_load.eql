@@ -1,0 +1,15 @@
+// source_yaral: detections/nukerat/yaral/nukerat_unix_transient_library_load.yaral
+// translation_status: experimental_needs_backend_mapping_and_validation
+// fidelity: partial
+// rule_name: nukerat_unix_transient_library_load
+// severity: high
+// procedure_ids: NR-P23
+// description: Detects a process loading a shared library from an anonymous memfd or /proc file descriptor on Linux, or a randomly named ld-<digits>.dylib from a temporary directory on macOS, the effect of the NukeRat load-so and load-dylib commands.
+// log_source_prerequisites: EDR, eBPF or macOS Endpoint Security-derived PROCESS_MODULE_LOAD (memory-mapped library) events with the mapped file path (for example /memfd:name (deleted), or a temporary ld-<digits>.dylib path) and process; Linux EDR or eBPF sensor and macOS Endpoint Security NOTIFY_MMAP mapping.
+// false_positives: Container runtimes, JIT and sandboxing software, and some security agents that use memfd-backed libraries; macOS installers that stage libraries in temporary folders.
+// references: reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md
+// schema_profile: schemas/elastic-ecs.yml
+// field_mapping: normalized columns (event_type, hostname, process_id, process_path, target_path); EQL uses ECS equivalents; enrichment columns map from UDM additional.fields / labels of the same name
+// assumptions_and_gaps: EQL selects matching events but cannot aggregate; implement the grouping threshold in ES|QL or a threshold rule.
+any where event.action == "PROCESS_MODULE_LOAD"
+  and ((file.path regex~ "(^/memfd:|^/proc/(self|[0-9]+)/fd/[0-9]+$)") or (file.path regex~ "(/(private/)?(tmp|var/folders/.+/T)/ld-[0-9]+\\.dylib$)"))

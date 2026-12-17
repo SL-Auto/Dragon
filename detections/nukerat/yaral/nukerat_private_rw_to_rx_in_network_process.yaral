@@ -1,0 +1,46 @@
+rule nukerat_private_rw_to_rx_in_network_process {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects an EDR-reported change of private (not image-backed) memory from read-write to executable in an unverified or default sacrificial-host process that made outbound connections within 10 minutes, the effect of NukeRat inline shellcode, .NET assembly, BOF and manual PE mapping."
+    date = "2026-12-17"
+    status = "experimental"
+    severity = "MEDIUM"
+    severity_rationale = "The stageless implant maps payloads into private RW memory and flips them to RX rather than allocating RWX; private RW to RX transitions in a network-active unsigned process are uncommon outside JIT runtimes."
+    procedure_ids = "NR-P10,NR-P11,NR-P24"
+    log_source_prerequisites = "EDR memory-protection telemetry normalized as product event type MEMORY_PROTECTION or MEMORY_PROTECTION_CHANGE with additional.fields['protection'] (new protection), ['old_protection'] and ['region_type'], plus process-attributed NETWORK_CONNECTION; vendor-specific. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status."
+    false_positives = "JIT-compiling runtimes (browsers, .NET, Java, JavaScript engines), packers and self-protecting software. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+    references = "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay sanitized EDR protection-change events (private, RW to RX) for an unsigned network process; confirm the vendor field mapping."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/nukerat/detection-review.md"
+  events:
+    $m.metadata.product_event_type = /^(MEMORY_PROTECTION|MEMORY_PROTECTION_CHANGE)$/
+    $m.additional.fields["region_type"] = "PRIVATE"
+    re.regex($m.additional.fields["old_protection"], `(?i)^PAGE_READWRITE$`)
+    re.regex($m.additional.fields["protection"], `(?i)^PAGE_EXECUTE(_READ)?$`)
+    $m.principal.hostname = $host
+    $m.principal.process.product_specific_process_id = $pid
+    (
+      (
+        $m.principal.platform = "WINDOWS" and
+        $m.principal.process.file.signature_info.verification_status != "VERIFIED"
+      ) or
+      re.regex($m.principal.process.file.full_path, `(?i)\\(rundll32|regsvr32|notepad)\.exe$`) or
+      re.regex($m.principal.process.file.full_path, `^/(tmp|var/tmp|dev/shm|home|Users|var/folders|private/tmp)/`)
+    )
+
+    $n.metadata.event_type = "NETWORK_CONNECTION"
+    $n.network.direction = "OUTBOUND"
+    $n.principal.hostname = $host
+    $n.principal.process.product_specific_process_id = $pid
+
+    $n.metadata.event_timestamp.seconds <= $m.metadata.event_timestamp.seconds
+  match:
+    $host, $pid over 10m
+  outcome:
+    $transitions = count($m.metadata.id)
+    $process = array_distinct($m.principal.process.file.full_path)
+  condition:
+    $m and $n
+}

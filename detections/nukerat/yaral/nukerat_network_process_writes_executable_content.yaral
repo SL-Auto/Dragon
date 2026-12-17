@@ -1,0 +1,48 @@
+rule nukerat_network_process_writes_executable_content {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects an unverified or default sacrificial-host process that made outbound connections within 15 minutes creating or moving an executable or script file into a user-writable location, or any file into a Startup folder, the effect of the NukeRat upload, copy, move and echo file commands that stage tools on the host."
+    date = "2026-12-17"
+    status = "experimental"
+    severity = "MEDIUM"
+    severity_rationale = "Operators stage tools and payloads with upload and file commands; a network-active unsigned process creating executable content in user-writable paths is staging, although installers and updaters overlap. The file name is operator-chosen, so extension matching is a heuristic."
+    procedure_ids = "NR-P20"
+    log_source_prerequisites = "FILE_CREATION (Sysmon Event ID 11 or EDR; FILE_MOVE where the EDR reports renames) with path and creating process, plus process-attributed NETWORK_CONNECTION (Sysmon Event ID 3 or EDR) with stable process ID and signature status. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status."
+    false_positives = "Unsigned installers, updaters, package managers and developer build tools. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+    references = "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay a sanitized Sysmon Event ID 11 for an executable in a user directory by an unsigned process with prior egress."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/nukerat/detection-review.md"
+  events:
+    $f.metadata.event_type = /^(FILE_CREATION|FILE_MOVE)$/
+    (
+      (
+        re.regex($f.target.file.full_path, `(?i)(\.(exe|dll|sys|scr|ps1|bat|cmd|vbs|js|hta|lnk|so|dylib|sh)$)`) and
+        re.regex($f.target.file.full_path, `(?i)(\\Users\\|\\ProgramData\\|\\Windows\\Temp\\|^/tmp/|^/var/tmp/|^/dev/shm/|^/Users/|^/home/)`)
+      ) or
+      re.regex($f.target.file.full_path, `(?i)\\Start Menu\\Programs\\Startup\\[^\\]+$`)
+    )
+    $f.principal.hostname = $host
+    $f.principal.process.product_specific_process_id = $pid
+    (
+      (
+        $f.principal.platform = "WINDOWS" and
+        $f.principal.process.file.signature_info.verification_status != "VERIFIED"
+      ) or
+      re.regex($f.principal.process.file.full_path, `(?i)\\(rundll32|regsvr32|notepad)\.exe$`) or
+      re.regex($f.principal.process.file.full_path, `^/(tmp|var/tmp|dev/shm|home|Users|var/folders|private/tmp)/`)
+    )
+
+    $n.metadata.event_type = "NETWORK_CONNECTION"
+    $n.network.direction = "OUTBOUND"
+    $n.principal.hostname = $host
+    $n.principal.process.product_specific_process_id = $pid
+  match:
+    $host, $pid over 15m
+  outcome:
+    $files = array_distinct($f.target.file.full_path)
+    $count_files = count_distinct($f.target.file.full_path)
+  condition:
+    $f and $n
+}

@@ -1,0 +1,46 @@
+rule nukerat_network_process_remote_thread_injection {
+  meta:
+    author = "Detection Research Agent"
+    description = "Detects an unverified or default sacrificial-host process that made outbound connections and then created a remote thread in a different process, the effect of NukeRat injection (vanilla, section and module-stomp allocation), spawn-and-inject and the getsystem inject and token methods."
+    date = "2026-12-17"
+    status = "experimental"
+    severity = "HIGH"
+    severity_rationale = "Remote thread creation into another process by a network-active unsigned process is a direct process-injection effect and is rare in benign software; the syscall-level evasion in the implant does not hide kernel-callback telemetry such as Sysmon Event ID 8."
+    procedure_ids = "NR-P09,NR-P12,NR-P13"
+    log_source_prerequisites = "Sysmon Event ID 8 (CreateRemoteThread) with source and target process IDs, images and start module, plus process-attributed NETWORK_CONNECTION (Sysmon Event ID 3 or EDR) with stable process ID and signature status. Optional enrichment: Sysmon Event ID 10 process-access records with granted access. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status."
+    false_positives = "Debuggers, security and accessibility tools, anti-cheat, and legitimate software that injects helper threads. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+    references = "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+    validation_status = "needs_validation"
+    validation_method = "Replay a sanitized Sysmon Event ID 8 from an unsigned process with prior egress targeting a different process."
+    review_status = "reviewed_with_gaps"
+    review_reference = "reviews/nukerat/detection-review.md"
+  events:
+    $t.metadata.product_event_type = "8"
+    $t.principal.hostname = $host
+    $t.principal.process.product_specific_process_id = $pid
+    $t.target.process.product_specific_process_id = $tpid
+    $t.principal.process.product_specific_process_id != $t.target.process.product_specific_process_id
+    (
+      (
+        $t.principal.platform = "WINDOWS" and
+        $t.principal.process.file.signature_info.verification_status != "VERIFIED"
+      ) or
+      re.regex($t.principal.process.file.full_path, `(?i)\\(rundll32|regsvr32|notepad)\.exe$`) or
+      re.regex($t.principal.process.file.full_path, `^/(tmp|var/tmp|dev/shm|home|Users|var/folders|private/tmp)/`)
+    )
+
+    $n.metadata.event_type = "NETWORK_CONNECTION"
+    $n.network.direction = "OUTBOUND"
+    $n.principal.hostname = $host
+    $n.principal.process.product_specific_process_id = $pid
+
+    $n.metadata.event_timestamp.seconds <= $t.metadata.event_timestamp.seconds
+  match:
+    $host, $pid over 15m
+  outcome:
+    $source_images = array_distinct($t.principal.process.file.full_path)
+    $target_images = array_distinct($t.target.process.file.full_path)
+    $target_pids = count_distinct($t.target.process.product_specific_process_id)
+  condition:
+    $t and $n
+}

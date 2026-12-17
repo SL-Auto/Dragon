@@ -1,0 +1,16 @@
+// source_yaral: detections/nukerat/yaral/nukerat_screen_or_keyboard_capture_then_egress.yaral
+// translation_status: experimental_needs_backend_mapping_and_validation
+// fidelity: partial
+// rule_name: nukerat_screen_or_keyboard_capture_then_egress
+// severity: medium
+// procedure_ids: NR-P17,NR-P18
+// description: Detects an EDR-reported screen capture or keyboard hook in an unverified or default sacrificial-host process that made outbound connections within 10 minutes, the collection effect of NukeRat screenshot and keylogger commands.
+// log_source_prerequisites: EDR collection telemetry normalized as SCREEN_CAPTURE and SET_WINDOWS_HOOK (additional.fields['hook_type'] such as WH_KEYBOARD_LL) plus process-attributed NETWORK_CONNECTION; vendor-specific. Polling with GetAsyncKeyState and X11 XQueryKeymap or XGetImage have no standard event. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status.
+// false_positives: Screen-sharing, recording, remote-support, accessibility and hotkey utilities. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users.
+// references: reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md
+// schema_profile: schemas/elastic-ecs.yml
+// field_mapping: normalized columns (event_type, direction, hostname, process_id, process_path, target_ip, target_port, process_signed, platform, product_event_type, hook_type); EQL uses ECS equivalents; enrichment columns map from UDM additional.fields / labels of the same name
+// assumptions_and_gaps: Native EQL sequence with per-event join keys and maxspan=10m. Vendor EDR event names are assumptions. Process identity must be a stable process entity ID, not a bare PID.
+sequence with maxspan=10m
+  [any where event.action == "NETWORK_CONNECTION" and network.direction == "OUTBOUND"] by host.name, process.entity_id
+  [any where ((event.code == "SCREEN_CAPTURE") or (event.code == "SET_WINDOWS_HOOK" and labels.hook_type regex~ "WH_KEYBOARD(_LL)?")) and ((labels.platform == "WINDOWS" and process.code_signature.trusted == false) or (process.executable regex~ "\\\\(rundll32|regsvr32|notepad)\\.exe$") or (process.executable regex~ "^/(tmp|var/tmp|dev/shm|home|Users|var/folders|private/tmp)/"))] by host.name, process.entity_id

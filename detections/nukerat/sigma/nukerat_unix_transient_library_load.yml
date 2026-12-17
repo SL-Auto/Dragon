@@ -1,0 +1,43 @@
+title: "Detects a process loading a shared library from an anonymous memfd or /proc file descriptor on Linux, or a randomly named ld-<digits>.dylib from a temporary directory on macOS, the effect of the NukeRat load-so and load-dylib commands."
+name: nukerat_unix_transient_library_load_base
+status: experimental
+description: "Detects a process loading a shared library from an anonymous memfd or /proc file descriptor on Linux, or a randomly named ld-<digits>.dylib from a temporary directory on macOS, the effect of the NukeRat load-so and load-dylib commands."
+source_yaral: "detections/nukerat/yaral/nukerat_unix_transient_library_load.yaral"
+translation_status: experimental_needs_backend_mapping_and_validation
+fidelity: high
+schema_profile: schemas/sigma.yml
+field_mapping: "normalized columns (event_type, hostname, process_id, process_path, target_path); EQL uses ECS equivalents; enrichment columns map from UDM additional.fields / labels of the same name"
+assumptions_and_gaps: "Base rule plus Sigma correlation for the threshold. "
+references:
+  - "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+procedure_ids: "NR-P23"
+log_source_prerequisites: "EDR, eBPF or macOS Endpoint Security-derived PROCESS_MODULE_LOAD (memory-mapped library) events with the mapped file path (for example /memfd:name (deleted), or a temporary ld-<digits>.dylib path) and process; Linux EDR or eBPF sensor and macOS Endpoint Security NOTIFY_MMAP mapping."
+logsource:
+  category: module_load
+  product: edr_normalized
+detection:
+  sel:
+    event_type: "PROCESS_MODULE_LOAD"
+  alt0_0:
+    target_path|re: "(?i)(^/memfd:|^/proc/(self|[0-9]+)/fd/[0-9]+$)"
+  alt0_1:
+    target_path|re: "(?i)(/(private/)?(tmp|var/folders/.+/T)/ld-[0-9]+\\.dylib$)"
+  condition: sel and 1 of alt0_*
+falsepositives:
+  - "Container runtimes, JIT and sandboxing software, and some security agents that use memfd-backed libraries; macOS installers that stage libraries in temporary folders."
+level: high
+---
+title: "Detects a process loading a shared library from an anonymous memfd or /proc file descriptor on Linux, or a randomly named ld-<digits>.dylib from a temporary directory on macOS, the effect of the NukeRat load-so and load-dylib commands."
+name: nukerat_unix_transient_library_load
+status: experimental
+correlation:
+  type: event_count
+  rules:
+    - nukerat_unix_transient_library_load_base
+  group-by:
+    - hostname
+    - process_id
+  timespan: 15m
+  condition:
+    gte: 1
+level: high

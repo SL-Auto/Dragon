@@ -1,0 +1,32 @@
+// source_yaral: detections/nukerat/yaral/nukerat_private_rw_to_rx_in_network_process.yaral
+// translation_status: experimental_needs_backend_mapping_and_validation
+// fidelity: partial
+// rule_name: nukerat_private_rw_to_rx_in_network_process
+// severity: medium
+// procedure_ids: NR-P10,NR-P11,NR-P24
+// description: Detects an EDR-reported change of private (not image-backed) memory from read-write to executable in an unverified or default sacrificial-host process that made outbound connections within 10 minutes, the effect of NukeRat inline shellcode, .NET assembly, BOF and manual PE mapping.
+// log_source_prerequisites: EDR memory-protection telemetry normalized as product event type MEMORY_PROTECTION or MEMORY_PROTECTION_CHANGE with additional.fields['protection'] (new protection), ['old_protection'] and ['region_type'], plus process-attributed NETWORK_CONNECTION; vendor-specific. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status.
+// false_positives: JIT-compiling runtimes (browsers, .NET, Java, JavaScript engines), packers and self-protecting software. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users.
+// references: reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md
+// schema_profile: schemas/sentinel-asim.yml
+// field_mapping: normalized columns (event_type, direction, hostname, process_id, process_path, target_ip, target_port, process_signed, platform, product_event_type, protection, old_protection, region_type); EQL uses ECS equivalents; enrichment columns map from UDM additional.fields / labels of the same name
+// assumptions_and_gaps: Native ordered two-event correlation on hostname, process_id within 10 minutes (first event before second). Requires old protection and region type from the EDR. Process identity must be a stable process entity ID, not a bare PID. Exact per-pair join; KQL suffixes duplicate right-side columns with 1. NormalizedEvents is a placeholder for the tenant table or ASIM parser.
+let window = 10m;
+let first_leg = NormalizedEvents
+    | where TimeGenerated > ago(20m)
+    | where event_type == "NETWORK_CONNECTION"
+    and direction == "OUTBOUND"
+    | project-rename FirstTime = TimeGenerated;
+let second_leg = NormalizedEvents
+    | where TimeGenerated > ago(20m)
+    | where product_event_type in ("MEMORY_PROTECTION", "MEMORY_PROTECTION_CHANGE")
+    and region_type == "PRIVATE"
+    and old_protection matches regex @"(?i)^PAGE_READWRITE$"
+    and protection matches regex @"(?i)^PAGE_EXECUTE(_READ)?$"
+    and ((platform == "WINDOWS" and tobool(process_signed) == false) or (process_path matches regex @"(?i)\\(rundll32|regsvr32|notepad)\.exe$") or (process_path matches regex @"(?i)^/(tmp|var/tmp|dev/shm|home|Users|var/folders|private/tmp)/"))
+    | project-rename SecondTime = TimeGenerated;
+first_leg
+| join kind=inner second_leg on hostname, process_id
+| where SecondTime between (FirstTime .. FirstTime + window)
+| summarize FirstTime = min(FirstTime), LastTime = max(SecondTime), Pairs = count() by hostname, process_id
+| extend CanonicalRule = "nukerat_private_rw_to_rx_in_network_process"

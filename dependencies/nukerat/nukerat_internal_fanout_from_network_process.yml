@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: nukerat
+rule_name: nukerat_internal_fanout_from_network_process
+canonical_path: detections/nukerat/yaral/nukerat_internal_fanout_from_network_process.yaral
+canonical_sha256: 8b317e7616e1d3fa3e682c6809092caee0273c3c06d2ad6fb7d4fe79383ffd52
+description: "Detects an unverified or default sacrificial-host process connecting to ten or more internal hosts or ports within 15 minutes, the effect of the NukeRat SOCKS-style connect proxy, port forwarding and TCP/UDP port scanner."
+severity: medium
+procedure_ids: ["NR-P05"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction (OUTBOUND, INBOUND, LISTEN), destination IP and port, host and stable process ID, and process signature verification status. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status."
+atomic_event_types: ["NETWORK_CONNECTION"]
+required_udm_fields: ["metadata.event_type", "network.direction", "principal.hostname", "principal.platform", "principal.process.file.full_path", "principal.process.file.signature_info.verification_status", "principal.process.product_specific_process_id", "target.ip", "target.port"]
+correlation_window: "15m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Unsigned management agents, vulnerability scanners and backup software with internet egress. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+references: "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+translations:
+  spl: { path: "detections/nukerat/spl/nukerat_internal_fanout_from_network_process.spl", sha256: 448c02b4eefe11e62e748448170c64e8384a74111ef502cecebcda5e40488e0a, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/nukerat/kql/nukerat_internal_fanout_from_network_process.kql", sha256: d0d6829f7a877de7899e8c201a65c80104af09a38990816ffac13f491764b3d3, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/nukerat/sql/nukerat_internal_fanout_from_network_process.sql", sha256: b47a5d95dd1bac6faac91fcbc90d3fb430e997c24668bf98c333302484b56439, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/nukerat/eql/nukerat_internal_fanout_from_network_process.eql", sha256: f065fa7b8a721637e9d8dcabda38d8ead254b78921d23ada87da6aba3d611949, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/nukerat/sigma/nukerat_internal_fanout_from_network_process.yml", sha256: 1ea5a66e669ba859af8422955252ca5167ab682e6c967c9fc5768f678644c68f, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }

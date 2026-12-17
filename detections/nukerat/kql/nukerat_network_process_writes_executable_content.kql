@@ -1,0 +1,30 @@
+// source_yaral: detections/nukerat/yaral/nukerat_network_process_writes_executable_content.yaral
+// translation_status: experimental_needs_backend_mapping_and_validation
+// fidelity: partial
+// rule_name: nukerat_network_process_writes_executable_content
+// severity: medium
+// procedure_ids: NR-P20
+// description: Detects an unverified or default sacrificial-host process that made outbound connections within 15 minutes creating or moving an executable or script file into a user-writable location, or any file into a Startup folder, the effect of the NukeRat upload, copy, move and echo file commands that stage tools on the host.
+// log_source_prerequisites: FILE_CREATION (Sysmon Event ID 11 or EDR; FILE_MOVE where the EDR reports renames) with path and creating process, plus process-attributed NETWORK_CONNECTION (Sysmon Event ID 3 or EDR) with stable process ID and signature status. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status.
+// false_positives: Unsigned installers, updaters, package managers and developer build tools. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users.
+// references: reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md
+// schema_profile: schemas/sentinel-asim.yml
+// field_mapping: normalized columns (event_type, direction, hostname, process_id, process_path, target_ip, target_port, process_signed, platform, target_path); EQL uses ECS equivalents; enrichment columns map from UDM additional.fields / labels of the same name
+// assumptions_and_gaps: Native ordered two-event correlation on hostname, process_id within 15 minutes (first event before second). Process identity must be a stable process entity ID, not a bare PID. Exact per-pair join; KQL suffixes duplicate right-side columns with 1. NormalizedEvents is a placeholder for the tenant table or ASIM parser.
+let window = 15m;
+let first_leg = NormalizedEvents
+    | where TimeGenerated > ago(30m)
+    | where event_type == "NETWORK_CONNECTION"
+    and direction == "OUTBOUND"
+    | project-rename FirstTime = TimeGenerated;
+let second_leg = NormalizedEvents
+    | where TimeGenerated > ago(30m)
+    | where event_type in ("FILE_CREATION", "FILE_MOVE")
+    and ((target_path matches regex @"(?i)\.(exe|dll|sys|scr|ps1|bat|cmd|vbs|js|hta|lnk|so|dylib|sh)$" and target_path matches regex @"(?i)(\\Users\\|\\ProgramData\\|\\Windows\\Temp\\|^/tmp/|^/var/tmp/|^/dev/shm/|^/Users/|^/home/)") or (target_path matches regex @"(?i)\\Start Menu\\Programs\\Startup\\[^\\]+$"))
+    and ((platform == "WINDOWS" and tobool(process_signed) == false) or (process_path matches regex @"(?i)\\(rundll32|regsvr32|notepad)\.exe$") or (process_path matches regex @"(?i)^/(tmp|var/tmp|dev/shm|home|Users|var/folders|private/tmp)/"))
+    | project-rename SecondTime = TimeGenerated;
+first_leg
+| join kind=inner second_leg on hostname, process_id
+| where SecondTime between (FirstTime .. FirstTime + window)
+| summarize FirstTime = min(FirstTime), LastTime = max(SecondTime), Pairs = count() by hostname, process_id
+| extend CanonicalRule = "nukerat_network_process_writes_executable_content"

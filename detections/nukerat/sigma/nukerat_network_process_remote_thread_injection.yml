@@ -1,0 +1,61 @@
+title: "Detects an unverified or default sacrificial-host process that made outbound connections and then created a remote thread in a different process, the effect of NukeRat injection (vanilla, section and module-stomp allocation), spawn-and-inject and the getsystem inject and token methods."
+name: nukerat_network_process_remote_thread_injection_first
+status: experimental
+description: "Detects an unverified or default sacrificial-host process that made outbound connections and then created a remote thread in a different process, the effect of NukeRat injection (vanilla, section and module-stomp allocation), spawn-and-inject and the getsystem inject and token methods."
+source_yaral: "detections/nukerat/yaral/nukerat_network_process_remote_thread_injection.yaral"
+translation_status: experimental_needs_backend_mapping_and_validation
+fidelity: partial
+schema_profile: schemas/sigma.yml
+field_mapping: "normalized columns (event_type, direction, hostname, process_id, process_path, target_ip, target_port, process_signed, platform, product_event_type, target_process_id, target_process_path); EQL uses ECS equivalents; enrichment columns map from UDM additional.fields / labels of the same name"
+assumptions_and_gaps: "Two base rules plus a Sigma temporal_ordered correlation. The canonical source-differs-from-target predicate compares two fields and is not expressed; filter target_process_id != process_id downstream."
+references:
+  - "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+procedure_ids: "NR-P09,NR-P12,NR-P13"
+log_source_prerequisites: "Sysmon Event ID 8 (CreateRemoteThread) with source and target process IDs, images and start module, plus process-attributed NETWORK_CONNECTION (Sysmon Event ID 3 or EDR) with stable process ID and signature status. Optional enrichment: Sysmon Event ID 10 process-access records with granted access. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status."
+logsource:
+  category: create_remote_thread
+  product: windows
+detection:
+  sel:
+    event_type: "NETWORK_CONNECTION"
+    direction: "OUTBOUND"
+  condition: sel
+falsepositives:
+  - "Debuggers, security and accessibility tools, anti-cheat, and legitimate software that injects helper threads. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+level: high
+---
+title: "Detects an unverified or default sacrificial-host process that made outbound connections and then created a remote thread in a different process, the effect of NukeRat injection (vanilla, section and module-stomp allocation), spawn-and-inject and the getsystem inject and token methods."
+name: nukerat_network_process_remote_thread_injection_second
+status: experimental
+description: "Detects an unverified or default sacrificial-host process that made outbound connections and then created a remote thread in a different process, the effect of NukeRat injection (vanilla, section and module-stomp allocation), spawn-and-inject and the getsystem inject and token methods."
+logsource:
+  category: create_remote_thread
+  product: windows
+detection:
+  sel:
+    product_event_type: "8"
+  alt0_0:
+    platform: "WINDOWS"
+    process_signed: false
+  alt0_1:
+    process_path|re: "(?i)\\\\(rundll32|regsvr32|notepad)\\.exe$"
+  alt0_2:
+    process_path|re: "(?i)^/(tmp|var/tmp|dev/shm|home|Users|var/folders|private/tmp)/"
+  condition: sel and 1 of alt0_*
+falsepositives:
+  - "Debuggers, security and accessibility tools, anti-cheat, and legitimate software that injects helper threads. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+level: high
+---
+title: "Detects an unverified or default sacrificial-host process that made outbound connections and then created a remote thread in a different process, the effect of NukeRat injection (vanilla, section and module-stomp allocation), spawn-and-inject and the getsystem inject and token methods."
+name: nukerat_network_process_remote_thread_injection
+status: experimental
+correlation:
+  type: temporal_ordered
+  rules:
+    - nukerat_network_process_remote_thread_injection_first
+    - nukerat_network_process_remote_thread_injection_second
+  group-by:
+    - hostname
+    - process_id
+  timespan: 15m
+level: high

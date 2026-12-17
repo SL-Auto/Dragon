@@ -1,0 +1,19 @@
+# source_yaral: detections/nukerat/yaral/nukerat_screen_or_keyboard_capture_then_egress.yaral
+# translation_status: experimental_needs_backend_mapping_and_validation
+# fidelity: partial
+# rule_name: nukerat_screen_or_keyboard_capture_then_egress
+# severity: medium
+# procedure_ids: NR-P17,NR-P18
+# description: Detects an EDR-reported screen capture or keyboard hook in an unverified or default sacrificial-host process that made outbound connections within 10 minutes, the collection effect of NukeRat screenshot and keylogger commands.
+# log_source_prerequisites: EDR collection telemetry normalized as SCREEN_CAPTURE and SET_WINDOWS_HOOK (additional.fields['hook_type'] such as WH_KEYBOARD_LL) plus process-attributed NETWORK_CONNECTION; vendor-specific. Polling with GetAsyncKeyState and X11 XQueryKeymap or XGetImage have no standard event. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status.
+# false_positives: Screen-sharing, recording, remote-support, accessibility and hotkey utilities. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users.
+# references: reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md
+# schema_profile: schemas/splunk-cim.yml
+# field_mapping: normalized columns (event_type, direction, hostname, process_id, process_path, target_ip, target_port, process_signed, platform, product_event_type, hook_type); EQL uses ECS equivalents; enrichment columns map from UDM additional.fields / labels of the same name
+# assumptions_and_gaps: Native ordered two-event correlation on hostname, process_id within 10 minutes (first event before second). Vendor EDR event names are assumptions. Process identity must be a stable process entity ID, not a bare PID. Scheduled every 5 minutes over the trailing 20 minutes. SPL compares the earliest first-leg and latest second-leg time per key, which is weaker than per-pair ordering.
+| search index=<configured_index> earliest=-20m@m latest=now
+| eval leg=case(event_type=="NETWORK_CONNECTION" AND direction=="OUTBOUND", "a", ((product_event_type=="SCREEN_CAPTURE") OR (product_event_type=="SET_WINDOWS_HOOK" AND match(hook_type, "(?i)WH_KEYBOARD(_LL)?"))) AND ((platform=="WINDOWS" AND process_signed=="false") OR (match(process_path, "(?i)\\\\(rundll32|regsvr32|notepad)\\.exe$")) OR (match(process_path, "(?i)^/(tmp|var/tmp|dev/shm|home|Users|var/folders|private/tmp)/"))), "b")
+| where isnotnull(leg)
+| stats min(eval(if(leg="a", _time, null()))) as first_a max(eval(if(leg="b", _time, null()))) as last_b by hostname process_id
+| where isnotnull(first_a) AND isnotnull(last_b) AND first_a <= last_b AND last_b - first_a <= 600
+| eval canonical_rule="nukerat_screen_or_keyboard_capture_then_egress"

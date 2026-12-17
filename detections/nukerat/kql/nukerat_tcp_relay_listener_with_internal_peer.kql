@@ -1,0 +1,31 @@
+// source_yaral: detections/nukerat/yaral/nukerat_tcp_relay_listener_with_internal_peer.yaral
+// translation_status: experimental_needs_backend_mapping_and_validation
+// fidelity: partial
+// rule_name: nukerat_tcp_relay_listener_with_internal_peer
+// severity: medium
+// procedure_ids: NR-P04
+// description: Detects an unverified process that opens a TCP listener and then accepts inbound connections from internal peers, the effect of the NukeRat relay and port-forwarding listeners.
+// log_source_prerequisites: Process-attributed NETWORK_CONNECTION telemetry (Sysmon Event ID 3 or EDR) with direction (OUTBOUND, INBOUND, LISTEN), destination IP and port, host and stable process ID, and process signature verification status. LISTEN (NETWORK_LISTEN) and INBOUND events must be logged. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status.
+// false_positives: Developer tools, peer-to-peer and collaboration software, and unsigned lab services. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users.
+// references: reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md
+// schema_profile: schemas/sentinel-asim.yml
+// field_mapping: normalized columns (event_type, direction, hostname, process_id, process_path, target_ip, target_port, process_signed, platform, source_ip); EQL uses ECS equivalents; enrichment columns map from UDM additional.fields / labels of the same name
+// assumptions_and_gaps: Native ordered two-event correlation on hostname, process_id within 30 minutes (first event before second). Process identity must be a stable process entity ID, not a bare PID. Exact per-pair join; KQL suffixes duplicate right-side columns with 1. NormalizedEvents is a placeholder for the tenant table or ASIM parser.
+let window = 30m;
+let first_leg = NormalizedEvents
+    | where TimeGenerated > ago(60m)
+    | where event_type == "NETWORK_CONNECTION"
+    and direction == "LISTEN"
+    and ((platform == "WINDOWS" and tobool(process_signed) == false) or (process_path matches regex @"(?i)\\(rundll32|regsvr32|notepad)\.exe$") or (process_path matches regex @"(?i)^/(tmp|var/tmp|dev/shm|home|Users|var/folders|private/tmp)/"))
+    | project-rename FirstTime = TimeGenerated;
+let second_leg = NormalizedEvents
+    | where TimeGenerated > ago(60m)
+    | where event_type == "NETWORK_CONNECTION"
+    and direction == "INBOUND"
+    and source_ip matches regex @"(?i)^(10\.|172\.(1[6-9]|2[0-9]|3[01])\.|192\.168\.)"
+    | project-rename SecondTime = TimeGenerated;
+first_leg
+| join kind=inner second_leg on hostname, process_id
+| where SecondTime between (FirstTime .. FirstTime + window)
+| summarize FirstTime = min(FirstTime), LastTime = max(SecondTime), Pairs = count() by hostname, process_id
+| extend CanonicalRule = "nukerat_tcp_relay_listener_with_internal_peer"

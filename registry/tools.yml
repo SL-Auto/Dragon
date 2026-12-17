@@ -383,3 +383,35 @@ tools:
     last_reviewed: 2026-12-15
     evidence: [{ path: research/emerging-attacker-tooling-2026-12-15.md }]
     notes: "64-bit .NET Windows backdoor that compiles and runs operator-supplied C# in memory (Microsoft Threat Intelligence, 2026-12-11; read only via secondary reporting, primary post not retrieved). No public source; no sample acquired."
+  - id: nukerat
+    name: NukeRat
+    aliases: [NukeRat C2, Nukerat]
+    category: command-and-control
+    status: analyzed
+    source_code: { availability: public, repository: https://github.com/nukeratframework/nukerat, analyzed_revision: 583fe3ca8a8bb8176c125478d1d8b782cfc7111c }
+    first_seen: 2026-11-06
+    last_reviewed: 2026-12-17
+    evidence: [{ path: research/nukerat-discovery-2026-12-17.md }, { path: reports/nukerat/source-analysis.md }, { path: coverage/nukerat.yml }, { path: detections/nukerat/ }, { path: reviews/nukerat/detection-review.md }, { path: telemetry/nukerat.md }, { path: public-rules/comparisons/nukerat/ }]
+    notes: "Discovered 2026-12-17 through a Hackers Arise article (https://hackers-arise.com/command-and-control-c2-nukerat-c2-for-advanced-red-team-operations/, publication date unknown) and the upstream README; repository created about 2026-11-06, pinned commit dated 2026-12-11. Comprehensive for the victim-side Windows (Nim), Linux (Nim) and macOS (Go) implants, stageless and loader. Server, operator console, installers, docker, launcher, MCP server, builders and the 550+ third-party armory BOF and .NET payloads are excluded; the implant loader behavior is analyzed. Source was read only, never built or run. Rules are experimental."
+
+  - id: pendlock
+    name: Pendlock
+    aliases: [OpsAgent successor]
+    category: malware
+    status: blocked_source
+    source_code: { availability: unavailable, repository: null, analyzed_revision: unknown }
+    first_seen: 2026-09
+    last_reviewed: 2026-12-17
+    evidence: [{ path: research/emerging-attacker-tooling-2026-12-17.md }]
+    notes: "Rust two-stage victim-side implant (stager plus DLL implant, 40 command IDs, in-memory .NET/PE execution, token theft, peer links) reported by Bitdefender on 2026-12-15 as a rewrite of the C++ OpsAgent. Endpoint execution evidence: service-launched side-loading chain and wsmprovhost.exe-hosted implants. Public reporting and an IOC list cannot support a complete source/module inventory; no source, binary, archive, or sample was acquired."
+
+  - id: lattice-loader
+    name: Lattice loader
+    aliases: []
+    category: malware
+    status: blocked_source
+    source_code: { availability: unavailable, repository: null, analyzed_revision: unknown }
+    first_seen: 2026-12
+    last_reviewed: 2026-12-17
+    evidence: [{ path: research/emerging-attacker-tooling-2026-12-17.md }]
+    notes: "Multistage Windows loader (C and Go; MSI, BAT, HTA, Deno and Node.js wrappers) reported by Malwarebytes on 2026-12-10, delivering OverLord RAT, PureRAT, XWorm, QuasarRAT or ScreenConnect with Startup-folder, scheduled-task, registry and side-loading persistence and several injection variants. No source release; public reporting cannot support a complete inventory; no source, binary, archive, or sample was acquired."

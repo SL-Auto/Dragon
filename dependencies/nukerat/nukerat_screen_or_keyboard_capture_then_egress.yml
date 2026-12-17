@@ -1,0 +1,24 @@
+schema_version: 1
+tool_id: nukerat
+rule_name: nukerat_screen_or_keyboard_capture_then_egress
+canonical_path: detections/nukerat/yaral/nukerat_screen_or_keyboard_capture_then_egress.yaral
+canonical_sha256: 69ae790910ab69bb27193c0eed0c74b75bd6b19718eff22edbde2f89549ee756
+description: "Detects an EDR-reported screen capture or keyboard hook in an unverified or default sacrificial-host process that made outbound connections within 10 minutes, the collection effect of NukeRat screenshot and keylogger commands."
+severity: medium
+procedure_ids: ["NR-P17", "NR-P18"]
+validation_status: "needs_validation"
+telemetry_prerequisites: "EDR collection telemetry normalized as SCREEN_CAPTURE and SET_WINDOWS_HOOK (additional.fields['hook_type'] such as WH_KEYBOARD_LL) plus process-attributed NETWORK_CONNECTION; vendor-specific. Polling with GetAsyncKeyState and X11 XQueryKeymap or XGetImage have no standard event. Events must populate principal.platform; Linux and macOS processes carry no signer data, so there the rule uses temporary and user-writable executable paths instead of signature status."
+atomic_event_types: ["NETWORK_CONNECTION", "SCREEN_CAPTURE", "SET_WINDOWS_HOOK"]
+required_udm_fields: ["additional.fields", "metadata.event_type", "metadata.id", "metadata.product_event_type", "network.direction", "principal.hostname", "principal.platform", "principal.process.file.full_path", "principal.process.file.signature_info.verification_status", "principal.process.product_specific_process_id"]
+correlation_window: "10m"
+uses_multi_event_correlation: true
+uses_aggregation: true
+uses_absence_logic: false
+false_positives: "Screen-sharing, recording, remote-support, accessibility and hotkey utilities. On Linux and macOS, developer tools and package managers executed from /tmp, /home or /Users."
+references: "reports/nukerat/source-analysis.md#procedure-analysis; reviews/nukerat/detection-review.md"
+translations:
+  spl: { path: "detections/nukerat/spl/nukerat_screen_or_keyboard_capture_then_egress.spl", sha256: c449847f746c591a6a782a642d9761dfb9876a68abab343291b58f0c0cfa015c, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  kql: { path: "detections/nukerat/kql/nukerat_screen_or_keyboard_capture_then_egress.kql", sha256: 62c6b76102205451bddd85e21af3e7ce008d4d0862ff3f465e7f57fa83282fa4, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sql: { path: "detections/nukerat/sql/nukerat_screen_or_keyboard_capture_then_egress.sql", sha256: cfae035a4421ad3fb6af482cf76fbacf4934b0bb456ba7b81a42262a35e1ccfc, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  eql: { path: "detections/nukerat/eql/nukerat_screen_or_keyboard_capture_then_egress.eql", sha256: 93c7a0bc91a8433cd34b9899793789230e8c79f80bbd8feccd3e93e482b32e81, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
+  sigma: { path: "detections/nukerat/sigma/nukerat_screen_or_keyboard_capture_then_egress.yml", sha256: 1f10f64caa3ade5503c032db9d08c3d1750f7f5fe2bf0c486c68af40ffcbf913, status: "experimental_needs_backend_mapping_and_validation", fidelity: "partial" }
