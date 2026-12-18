@@ -24,7 +24,7 @@ completion_states:
   secondary_translation: draft_complete
   rule_validation_labels: "7 needs_validation"
 artifact_hashes:
-  registry: 1a182ab2a4f1d5615d4a358729c1d4aec4a023a932c35c7455aae2fffdba2f91
+  registry: c5142dac19978581dfe33bedd07c9d2efba9816596c5e727fee26ce2ca07fd24
   coverage: 3c7489f79099b907464ce242fbbf93c03333c98784f3a5ca559727a15c7ed4fe
   report: 43665b0127af35632b73351644ded02611dc6e790474addf303cb0c1db46cf1f
   telemetry: f12a53cbbd9fdb9d98ff36053f263d9dfe42bcdc9c8954c9b58abb6ba18122c0

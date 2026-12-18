@@ -8,6 +8,7 @@ parked:
   - { tool_id: devicesync-rat, name: "DeviceSync RAT", lifecycle_status: blocked_source }
   - { tool_id: emperador-ransomware, name: "Emperador ransomware", lifecycle_status: blocked_source }
   - { tool_id: gskill-twake-backdoor, name: "G.SKILL Twake backdoor", lifecycle_status: blocked_source }
+  - { tool_id: hashwhisker, name: "HashWhisker", lifecycle_status: blocked_source }
   - { tool_id: homa-framework, name: "Homa Framework", lifecycle_status: blocked_source }
   - { tool_id: hookedge, name: "HOOKEDGE", lifecycle_status: blocked_source }
   - { tool_id: kuboshell, name: "KuboShell", lifecycle_status: blocked_source }

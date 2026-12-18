@@ -415,3 +415,14 @@ tools:
     last_reviewed: 2026-12-17
     evidence: [{ path: research/emerging-attacker-tooling-2026-12-17.md }]
     notes: "Multistage Windows loader (C and Go; MSI, BAT, HTA, Deno and Node.js wrappers) reported by Malwarebytes on 2026-12-10, delivering OverLord RAT, PureRAT, XWorm, QuasarRAT or ScreenConnect with Startup-folder, scheduled-task, registry and side-loading persistence and several injection variants. No source release; public reporting cannot support a complete inventory; no source, binary, archive, or sample was acquired."
+
+  - id: hashwhisker
+    name: HashWhisker
+    aliases: []
+    category: malware
+    status: blocked_source
+    source_code: { availability: unavailable, repository: null, analyzed_revision: unknown }
+    first_seen: 2026-11
+    last_reviewed: 2026-12-18
+    evidence: [{ path: research/emerging-attacker-tooling-2026-12-18.md }]
+    notes: "64-bit Windows RAT (22 commands: file management, process execution, screenshots, clipboard, keylogging, upload; hashed API resolution, RC4 config, HTTPS beacon) reported by Recorded Future Insikt Group, found beside customized Ligolo-mp agents. Publication date not stated on the page (YARA rule dated 2026-11-09). Report gives hashes and one hunting YARA rule only; no source or safe .cart sample, and the C2 was offline, so no complete inventory is possible. No source, binary, archive, or sample was acquired."
