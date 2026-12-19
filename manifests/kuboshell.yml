@@ -20,7 +20,7 @@ completion_states:
   secondary_translation: not_started
   rule_validation_labels: "not_applicable"
 artifact_hashes:
-  registry: c5142dac19978581dfe33bedd07c9d2efba9816596c5e727fee26ce2ca07fd24
+  registry: f16f471927933965e3e788dd27fb067002b96499a7dd6a4bb3fdbc49164843d5
 rules:
   []
 unresolved:

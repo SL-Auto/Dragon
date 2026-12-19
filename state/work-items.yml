@@ -23,5 +23,6 @@ parked:
   - { tool_id: revstealer, name: "REVSTEALER", lifecycle_status: blocked_source }
   - { tool_id: shadowwraith, name: "ShadowWraith", lifecycle_status: blocked_source }
   - { tool_id: spawnchimera, name: "SPAWNCHIMERA", lifecycle_status: blocked_source }
+  - { tool_id: suomirat, name: "SUOMIRAT", lifecycle_status: blocked_source }
   - { tool_id: systemkiller, name: "SystemKiller", lifecycle_status: blocked_source }
   - { tool_id: unc6671-browser-implant, name: "UNC6671 Browser Implant", lifecycle_status: blocked_source }

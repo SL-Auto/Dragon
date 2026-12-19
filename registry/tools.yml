@@ -426,3 +426,13 @@ tools:
     last_reviewed: 2026-12-18
     evidence: [{ path: research/emerging-attacker-tooling-2026-12-18.md }]
     notes: "64-bit Windows RAT (22 commands: file management, process execution, screenshots, clipboard, keylogging, upload; hashed API resolution, RC4 config, HTTPS beacon) reported by Recorded Future Insikt Group, found beside customized Ligolo-mp agents. Publication date not stated on the page (YARA rule dated 2026-11-09). Report gives hashes and one hunting YARA rule only; no source or safe .cart sample, and the C2 was offline, so no complete inventory is possible. No source, binary, archive, or sample was acquired."
+  - id: suomirat
+    name: SUOMIRAT
+    aliases: [REF1732]
+    category: malware
+    status: blocked_source
+    source_code: { availability: unavailable, repository: null, analyzed_revision: unknown }
+    first_seen: 2026-08
+    last_reviewed: 2026-12-19
+    evidence: [{ path: research/emerging-attacker-tooling-2026-12-19.md }]
+    notes: "Rust Windows backdoor with loader DLL (sideloaded via a signed host binary), WinHTTP C2 with DGA fallback, task set (shell, PowerShell, exec, file ops, screenshot, BOF loading, persist/persist_remove, operator-triggered SMB worm) delivered via ClickFix and the KongTuke TDS. Reported by Elastic Security Labs on 2026-12-18 (https://www.elastic.co/security-labs/threat-command/suomirat-rust-backdoor-clickfix-kongtuke) and covered by The Hacker News. The report offers IOCs, hashes and a YARA rule only; no public source and no safe .cart sample, so no complete procedure inventory is possible. No sample, binary, or archive was acquired."
